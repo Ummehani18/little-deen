@@ -1,56 +1,61 @@
-# Welcome to your Expo app 👋
+# 🌙 Little Deen
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+### Turning Screen Time into Deen Time
 
-## Get started
+**Little Deen** is an Islamic learning application for children, designed to make digital experiences more meaningful through engaging, age-appropriate Islamic education.
 
-1. Install dependencies
+The goal is to create a welcoming digital space where children can learn about Islam, explore Islamic stories, understand daily duas, discover the Quran, and develop good manners.
 
-   ```bash
-   npm install
-   ```
+## ✨ Our Vision
 
-2. Start the app
+To transform passive screen time into purposeful learning by making Islamic education accessible, engaging, and meaningful for children.
 
-   ```bash
-   npx expo start
-   ```
+## 🎯 What We're Building
 
-In the output, you'll find options to open the app in a
+- 📖 **Story Garden** – Explore Islamic stories and lessons.
+- 📚 **Quran Corner** – Discover Quranic learning.
+- 🤲 **Dua Garden** – Learn everyday duas and their meanings.
+- 🧠 **Knowledge Quest** – Interactive Islamic quizzes.
+- 🌱 **Adab Adventures** – Learn Islamic manners and good character.
+- ⭐ **Learning Journey** – Encourage consistency through learning milestones.
+- 👨‍👩‍👧 **Parent Corner** – Parent-managed profiles and learning experiences.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## 🛠️ Technology Stack
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+| Component | Technology |
+|---|---|
+| Mobile App | React Native, TypeScript, Expo |
+| Backend | Java 21, Spring Boot |
+| Database | PostgreSQL |
+| ORM | Spring Data JPA, Hibernate |
+| API | REST APIs |
+| State Management | Zustand |
+| Infrastructure | Docker |
+| Version Control | Git & GitHub |
 
-## Get a fresh project
+## 🌿 Our Principles
 
-When you're ready, run:
+- Authentic and carefully reviewed Islamic content.
+- Age-appropriate learning experiences.
+- Child safety and parental involvement.
+- Privacy-conscious design.
+- Meaningful learning rather than excessive screen time.
+- Respectful presentation of Islamic teachings.
 
-```bash
-npm run reset-project
-```
+## 🚧 Project Status
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+<escape>**Early Development — Initial Setup**</escape>
 
-### Other setup steps
+Little Deen is currently in its initial development stage. The project vision, core features, and technology stack are being established before implementation begins.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## 🤝 Contributions
 
-## Learn more
+Ideas, suggestions, feedback, and contributions are welcome as the project grows.
 
-To learn more about developing your project with Expo, look at the following resources:
+## 📜 License
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+License to be decided.
 
-## Join the community
+---
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+**Little Deen — Small steps towards a meaningful Deen journey.** 🌙
