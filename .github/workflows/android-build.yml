@@ -1,0 +1,45 @@
+name: Android Debug Build
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+jobs:
+  android-debug:
+    name: Generate and compile Android debug app
+    runs-on: ubuntu-latest
+    env:
+      CI: "1"
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build tools
+        run: |
+          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.30.5"
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Generate Android native project
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Compile Android debug variant
+        run: android/gradlew -p android assembleDebug --stacktrace --no-daemon
