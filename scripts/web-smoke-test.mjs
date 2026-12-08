@@ -136,6 +136,126 @@ async function checkRoute(browser, baseUrl, route) {
   }
 }
 
+async function checkHomeAtPhoneWidth(browser, baseUrl) {
+  const viewportWidth = 390;
+  const context = await browser.newContext({
+    viewport: { width: viewportWidth, height: 844 },
+  });
+  const page = await context.newPage();
+
+  try {
+    const response = await page.goto(new URL('/', baseUrl).toString(), {
+      waitUntil: 'load',
+      timeout: 90_000,
+    });
+    if (!response?.ok()) {
+      throw new Error(`Home phone viewport: browser navigation returned HTTP ${response?.status()}`);
+    }
+
+    await page.getByTestId('home-page').waitFor();
+    const documentWidth = await page.evaluate(() =>
+      Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+    );
+    if (documentWidth > viewportWidth + 1) {
+      throw new Error(
+        `Home phone viewport: page has horizontal overflow (${documentWidth}px > ${viewportWidth}px)`,
+      );
+    }
+
+    async function assertInsideViewport(testId, description) {
+      const element = page.getByTestId(testId);
+      const bounds = await element.boundingBox();
+      if (!bounds) throw new Error(`Home phone viewport: ${description} is not visible`);
+      if (bounds.x < -1 || bounds.x + bounds.width > viewportWidth + 1) {
+        throw new Error(
+          `Home phone viewport: ${description} extends beyond the page width ` +
+            `(${bounds.x}px to ${bounds.x + bounds.width}px)`,
+        );
+      }
+    }
+
+    async function assertTextFits(testId, description, parentTestId) {
+      const text = page.getByTestId(testId);
+      const textBounds = await text.boundingBox();
+      const parentBounds = await page.getByTestId(parentTestId).boundingBox();
+      const content = await text.evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const rects = [...range.getClientRects()].map(({ left, right, top, bottom }) => ({
+          left,
+          right,
+          top,
+          bottom,
+        }));
+        return {
+          text: element.textContent?.trim() ?? '',
+          clientWidth: element.clientWidth,
+          clientHeight: element.clientHeight,
+          scrollWidth: element.scrollWidth,
+          scrollHeight: element.scrollHeight,
+          rects,
+        };
+      });
+
+      if (!content.text || !textBounds || !parentBounds || content.rects.length === 0) {
+        throw new Error(`Home phone viewport: ${description} is missing or has no visible text`);
+      }
+      if (
+        content.scrollWidth > content.clientWidth + 1 ||
+        content.scrollHeight > content.clientHeight + 1
+      ) {
+        throw new Error(`Home phone viewport: ${description} overflows its text box`);
+      }
+      for (const rect of content.rects) {
+        if (
+          rect.left < textBounds.x - 4 ||
+          rect.right > textBounds.x + textBounds.width + 4 ||
+          rect.top < textBounds.y - 2 ||
+          rect.bottom > textBounds.y + textBounds.height + 2 ||
+          rect.left < parentBounds.x - 1 ||
+          rect.right > parentBounds.x + parentBounds.width + 1 ||
+          rect.top < parentBounds.y - 1 ||
+          rect.bottom > parentBounds.y + parentBounds.height + 1
+        ) {
+          throw new Error(
+            `Home phone viewport: ${description} is clipped by its container ` +
+              `(text ${JSON.stringify(textBounds)}, parent ${JSON.stringify(parentBounds)}, ` +
+              `range ${JSON.stringify(rect)})`,
+          );
+        }
+      }
+    }
+
+    await assertInsideViewport('home-page', 'Home content');
+    await assertInsideViewport('home-hero', 'hero');
+    await assertInsideViewport('home-lesson-grid', 'lesson cards');
+    await assertInsideViewport('home-parent-note', 'parent note');
+
+    const cards = page.locator('[data-testid^="home-lesson-card-"]');
+    if ((await cards.count()) !== 4) {
+      throw new Error('Home phone viewport: expected all four lesson cards');
+    }
+    for (const card of await cards.all()) {
+      const testId = await card.getAttribute('data-testid');
+      await assertInsideViewport(testId, `lesson card ${testId}`);
+      const lessonId = testId.replace('home-lesson-card-', '');
+      await assertTextFits(`home-lesson-title-${lessonId}`, `${lessonId} title`, testId);
+      await assertTextFits(`home-lesson-subtitle-${lessonId}`, `${lessonId} subtitle`, testId);
+    }
+
+    await assertTextFits('home-hero-title', 'hero title', 'home-hero');
+    await assertTextFits('home-hero-body', 'hero description', 'home-hero');
+    await assertTextFits('home-parent-title', 'parent note title', 'home-parent-note');
+    await assertTextFits('home-parent-body', 'parent note description', 'home-parent-note');
+
+    console.log(
+      `PASS / at ${viewportWidth}px: hero, all lesson cards, and parent note fit without clipping`,
+    );
+  } finally {
+    await context.close();
+  }
+}
+
 const port = Number(process.env.EXPO_SMOKE_PORT) || (await getAvailablePort());
 const baseUrl = `http://127.0.0.1:${port}`;
 let serverOutput = '';
@@ -149,10 +269,9 @@ const server = spawn(
     'localhost',
     '--port',
     String(port),
-    '--non-interactive',
   ],
   {
-    env: { ...process.env, BROWSER: 'none' },
+    env: { ...process.env, BROWSER: 'none', CI: '1' },
     stdio: ['ignore', 'pipe', 'pipe'],
   },
 );
@@ -176,6 +295,7 @@ try {
   for (const route of routes) {
     await checkRoute(browser, baseUrl, route);
   }
+  await checkHomeAtPhoneWidth(browser, baseUrl);
 } catch (error) {
   console.error(error);
   if (serverOutput) console.error(`\nExpo output:\n${serverOutput}`);

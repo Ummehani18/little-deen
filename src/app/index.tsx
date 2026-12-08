@@ -60,7 +60,7 @@ export default function HomeScreen() {
           style={styles.scroll}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}>
-          <View style={styles.page}>
+          <View style={styles.page} testID="home-page">
             <View style={styles.topBar}>
               <View style={styles.brandLockup}>
                 <View style={styles.brandMark}>
@@ -77,14 +77,16 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            <View style={styles.hero}>
+            <View style={styles.hero} testID="home-hero">
               <View style={styles.heroCopy}>
                 <View style={styles.eyebrow}>
                   <View style={styles.eyebrowDot} />
                   <ThemedText style={styles.eyebrowText}>A little light for every day</ThemedText>
                 </View>
-                <ThemedText style={styles.heroTitle}>Learn, wonder,{"\n"}and grow.</ThemedText>
-                <ThemedText style={styles.heroBody}>
+                <ThemedText style={styles.heroTitle} testID="home-hero-title">
+                  Learn, wonder,{"\n"}and grow.
+                </ThemedText>
+                <ThemedText style={styles.heroBody} testID="home-hero-body">
                   A gentle place for little hearts to discover their deen.
                 </ThemedText>
                 <View style={styles.heroFooter}>
@@ -166,12 +168,13 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            <View style={styles.lessonGrid}>
+            <View style={styles.lessonGrid} testID="home-lesson-grid">
               {lessons.map((lesson) => {
                 const expanded = selectedLesson === lesson.id;
                 return (
                   <Pressable
                     key={lesson.id}
+                    testID={`home-lesson-card-${lesson.id}`}
                     accessibilityRole="button"
                     accessibilityState={{ expanded }}
                     onPress={() => setSelectedLesson(expanded ? null : lesson.id)}
@@ -190,8 +193,14 @@ export default function HomeScreen() {
                         {expanded ? '−' : '↗'}
                       </ThemedText>
                     </View>
-                    <ThemedText style={styles.lessonTitle}>{lesson.title}</ThemedText>
-                    <ThemedText style={styles.lessonSubtitle}>{lesson.subtitle}</ThemedText>
+                    <ThemedText style={styles.lessonTitle} testID={`home-lesson-title-${lesson.id}`}>
+                      {lesson.title}
+                    </ThemedText>
+                    <ThemedText
+                      style={styles.lessonSubtitle}
+                      testID={`home-lesson-subtitle-${lesson.id}`}>
+                      {lesson.subtitle}
+                    </ThemedText>
                     {expanded && (
                       <ThemedText style={styles.lessonNote}>{lesson.note}</ThemedText>
                     )}
@@ -236,13 +245,15 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            <View style={styles.parentNote}>
+            <View style={styles.parentNote} testID="home-parent-note">
               <View style={styles.parentIcon}>
                 <ThemedText style={styles.parentGlyph}>♡</ThemedText>
               </View>
               <View style={styles.parentCopy}>
-                <ThemedText style={styles.parentTitle}>Made with families in mind</ThemedText>
-                <ThemedText style={styles.parentBody}>
+                <ThemedText style={styles.parentTitle} testID="home-parent-title">
+                  Made with families in mind
+                </ThemedText>
+                <ThemedText style={styles.parentBody} testID="home-parent-body">
                   A gentle, age-aware start to meaningful learning—at your family’s pace.
                 </ThemedText>
               </View>
