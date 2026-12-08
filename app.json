@@ -31,7 +31,8 @@
           "backgroundColor": "#FFF8E9"
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "react-native-nitro-auth"
     ],
     "experiments": {
       "typedRoutes": true,
