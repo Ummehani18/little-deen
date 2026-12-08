@@ -15,6 +15,11 @@ export function Collapsible({ children, title }: PropsWithChildren & { title: st
   return (
     <ThemedView>
       <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={title}
+        accessibilityHint={isOpen ? 'Collapse this section' : 'Expand this section'}
+        accessibilityState={{ expanded: isOpen }}
+        aria-expanded={isOpen}
         style={({ pressed }) => [styles.heading, pressed && styles.pressedHeading]}
         onPress={() => setIsOpen((value) => !value)}>
         <ThemedView type="backgroundElement" style={styles.button}>

@@ -5,18 +5,6 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
 
 const production = process.argv.includes('--production');
-const routes = [
-  { path: '/', content: ['little deen', 'Story Garden'] },
-  { path: '/explore', content: ['Explore', 'Expo documentation'] },
-];
-const exploreSections = [
-  { title: 'File-based routing', content: 'This app has two screens:' },
-  { title: 'Android, iOS, and web support', content: 'You can open this project on Android, iOS, and the web.' },
-  { title: 'Images', content: 'For static images, you can use the' },
-  { title: 'Light and dark mode components', content: 'This template has light and dark mode support.' },
-  { title: 'Animations', content: 'This template includes an example of an animated component.' },
-];
-
 const systemChromiumPaths = ['/repl/tools/bin/chromium', '/usr/bin/chromium'];
 const executablePath =
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ??
@@ -43,7 +31,6 @@ async function waitForServer(url, process, output) {
     if (process.exitCode !== null) {
       throw new Error(`Expo web server exited early.\n${output()}`);
     }
-
     try {
       const response = await fetch(url);
       if (response.ok) return;
@@ -51,237 +38,327 @@ async function waitForServer(url, process, output) {
     } catch (error) {
       lastError = error;
     }
-
     await delay(500);
   }
 
   throw new Error(`Expo web server did not become ready: ${lastError}\n${output()}`);
 }
 
-function isHydrationWarning(message) {
-  return /hydration|hydrat|did not match|doesn't match|server html|server-rendered html/i.test(
-    message,
-  );
-}
-
-function isLocalAssetRequest(request) {
-  return ['font', 'image', 'media', 'script', 'stylesheet'].includes(
-    request.resourceType(),
-  );
-}
-
-async function checkRoute(browser, baseUrl, route) {
-  const url = new URL(route.path, baseUrl).toString();
-  const serverResponse = await fetch(url);
-  if (!serverResponse.ok) {
-    throw new Error(`${route.path}: server returned HTTP ${serverResponse.status}`);
-  }
-
-  const serverHtml = await serverResponse.text();
-  for (const expectedText of route.content) {
-    if (!serverHtml.toLowerCase().includes(expectedText.toLowerCase())) {
-      throw new Error(`${route.path}: server-rendered HTML is missing "${expectedText}"`);
-    }
-  }
-
-  const context = await browser.newContext();
-  const page = await context.newPage();
+function observeBrowserProblems(page, baseUrl) {
   const problems = [];
   const localOrigin = new URL(baseUrl).origin;
-
   page.on('console', (message) => {
-    if (message.type() === 'warning' && isHydrationWarning(message.text())) {
-      problems.push(`hydration warning: ${message.text()}`);
-    }
-    if (message.type() === 'error' && isHydrationWarning(message.text())) {
-      problems.push(`hydration error: ${message.text()}`);
+    if (
+      message.type() === 'error' ||
+      (message.type() === 'warning' && /hydration|hydrat|did not match/i.test(message.text()))
+    ) {
+      problems.push(`browser console ${message.type()}: ${message.text()}`);
     }
   });
   page.on('pageerror', (error) => problems.push(`uncaught browser exception: ${error.message}`));
   page.on('requestfailed', (request) => {
-    if (
-      new URL(request.url()).origin === localOrigin &&
-      isLocalAssetRequest(request)
-    ) {
-      problems.push(`local asset request failed: ${request.url()} (${request.failure()?.errorText})`);
+    try {
+      if (
+        new URL(request.url()).origin === localOrigin &&
+        ['font', 'image', 'media', 'script', 'stylesheet'].includes(request.resourceType())
+      ) {
+        problems.push(`local asset request failed: ${request.url()} (${request.failure()?.errorText})`);
+      }
+    } catch {
+      // Non-URL browser requests are not local app assets.
     }
   });
   page.on('response', (response) => {
-    const request = response.request();
-    if (
-      new URL(response.url()).origin === localOrigin &&
-      isLocalAssetRequest(request) &&
-      response.status() >= 400
-    ) {
-      problems.push(`local asset returned HTTP ${response.status()}: ${response.url()}`);
+    try {
+      const request = response.request();
+      if (
+        new URL(response.url()).origin === localOrigin &&
+        ['font', 'image', 'media', 'script', 'stylesheet'].includes(request.resourceType()) &&
+        response.status() >= 400
+      ) {
+        problems.push(`local asset returned HTTP ${response.status()}: ${response.url()}`);
+      }
+    } catch {
+      // Ignore non-URL responses.
     }
   });
+  return problems;
+}
+
+async function expectText(page, text) {
+  try {
+    await page.waitForFunction(
+      (expected) => document.body.innerText.toLowerCase().includes(expected.toLowerCase()),
+      text,
+      { timeout: 12_000 },
+    );
+  } catch {
+    const visibleText = (await page.locator('body').innerText()).slice(0, 1200);
+    throw new Error(`Expected visible text "${text}" at ${page.url()}. Visible page text: ${visibleText}`);
+  }
+}
+
+async function expectPath(page, pathname) {
+  await page.waitForURL(
+    (url) =>
+      pathname instanceof RegExp ? pathname.test(url.pathname) : url.pathname === pathname,
+    { timeout: 30_000 },
+  );
+}
+
+async function assertNoProblems(problems, label) {
+  await delay(500);
+  if (problems.length > 0) {
+    throw new Error(`${label} reported browser errors:\n- ${problems.join('\n- ')}`);
+  }
+}
+
+async function checkFreshInstallRoute(browser, baseUrl) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const problems = observeBrowserProblems(page, baseUrl);
 
   try {
-    const response = await page.goto(url, { waitUntil: 'load', timeout: 90_000 });
+    const response = await page.goto(baseUrl, { waitUntil: 'load', timeout: 90_000 });
     if (!response?.ok()) {
-      throw new Error(`${route.path}: browser navigation returned HTTP ${response?.status()}`);
+      throw new Error(`Fresh install: browser navigation returned HTTP ${response?.status()}`);
     }
-
-    const bodyText = (await page.locator('body').innerText()).toLowerCase();
-    for (const expectedText of route.content) {
-      if (!bodyText.includes(expectedText.toLowerCase())) {
-        problems.push(`${route.path}: hydrated page is missing "${expectedText}"`);
-      }
-    }
-
-    if (route.path === '/explore') {
-      // Expo renders server HTML before the web app is hydrated and interactive.
-      await delay(1_000);
-
-      for (const section of exploreSections) {
-        const heading = page.getByText(section.title, { exact: true });
-        const content = page.getByText(section.content, { exact: false });
-
-        await heading.waitFor({ state: 'visible' });
-        if (await content.count() !== 0) {
-          throw new Error(`/explore: "${section.title}" content should start hidden`);
-        }
-
-        await heading.click();
-        await content.waitFor({ state: 'visible' });
-
-        await heading.click();
-        await content.waitFor({ state: 'detached' });
-      }
-
-      if (problems.length > 0) {
-        throw new Error(`/explore failed during section interactions:\n- ${problems.join('\n- ')}`);
-      }
-    }
-
-    // Let deferred route chunks and post-hydration effects report failures.
-    await delay(1_000);
-    if (problems.length > 0) {
-      throw new Error(`${route.path} failed:\n- ${problems.join('\n- ')}`);
-    }
-
-    console.log(`PASS ${route.path}: server HTML and hydrated page contain expected content`);
+    await expectText(page, 'A gentle start for your family');
+    await expectPath(page, '/auth');
+    await expectText(page, 'Demo mode saves a local parent session');
+    console.log('PASS fresh install: splash opens first, then routes to parent authentication');
+    await assertNoProblems(problems, 'Fresh install');
   } finally {
     await context.close();
   }
 }
 
-async function checkHomeAtPhoneWidth(browser, baseUrl) {
-  const viewportWidth = 390;
-  const context = await browser.newContext({
-    viewport: { width: viewportWidth, height: 844 },
-  });
+async function checkProtectedDeepLink(browser, baseUrl) {
+  const context = await browser.newContext();
   const page = await context.newPage();
+  const problems = observeBrowserProblems(page, baseUrl);
 
   try {
-    const response = await page.goto(new URL('/', baseUrl).toString(), {
+    const response = await page.goto(new URL('/home', baseUrl).toString(), {
       waitUntil: 'load',
       timeout: 90_000,
     });
     if (!response?.ok()) {
-      throw new Error(`Home phone viewport: browser navigation returned HTTP ${response?.status()}`);
+      throw new Error(`Protected route: browser navigation returned HTTP ${response?.status()}`);
     }
+    await expectText(page, 'A gentle start for your family');
+    await expectPath(page, '/auth');
+    if ((await page.getByText('Assalamu alaikum').count()) > 0) {
+      throw new Error('Protected route: child learning screen appeared without a parent session.');
+    }
+    await page.goto(new URL('/profiles/new', baseUrl).toString(), {
+      waitUntil: 'load',
+      timeout: 90_000,
+    });
+    await expectPath(page, '/auth');
+    await expectText(page, 'A gentle start for your family');
+    console.log('PASS route guards: fresh visitors cannot open parent or child routes');
+    await assertNoProblems(problems, 'Protected route');
+  } finally {
+    await context.close();
+  }
+}
 
-    await page.getByTestId('home-page').waitFor();
+async function checkParentAndChildJourney(browser, baseUrl) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  const problems = observeBrowserProblems(page, baseUrl);
+
+  try {
+    await page.goto(baseUrl, { waitUntil: 'load', timeout: 90_000 });
+    await expectPath(page, '/auth');
+
+    await page.getByRole('button', { name: 'Sign In' }).click();
+    await expectText(page, 'Enter a valid parent email address.');
+    await page.getByLabel('Parent email').fill('parent@example.com');
+    await page.locator('input[aria-label="Password"]').fill('example-password-for-smoke-test');
+    await page.getByRole('button', { name: 'Sign In' }).click();
+    await expectText(page, 'Parent accounts are not connected yet');
+    await page.getByRole('button', { name: 'Continue with Google' }).click();
+    await expectText(page, 'Parent accounts are not connected yet');
+
+    await page.getByRole('button', { name: 'Continue in demo mode' }).click();
+    await expectPath(page, '/profiles/new');
+    await page.getByRole('button', { name: 'Save child profile' }).click();
+    await expectText(page, 'Add a display name to continue.');
+
+    await page.getByLabel('Display name').fill('Amina');
+    await page.getByRole('radio', { name: 'Age 6' }).click();
+    await page.getByRole('radio', { name: 'Moon avatar' }).click();
+    await page.getByRole('button', { name: 'Save child profile' }).click();
+    await expectPath(page, '/profiles');
+    await expectText(page, 'Amina');
+
+    await page.getByRole('button', { name: 'Add a child profile' }).click();
+    await expectPath(page, '/profiles/new');
+    await page.getByLabel('Display name').fill('Yusuf');
+    await page.getByRole('radio', { name: 'Age 9' }).click();
+    await page.getByRole('radio', { name: 'Book avatar' }).click();
+    await page.getByRole('button', { name: 'Save child profile' }).click();
+    await expectPath(page, '/profiles');
+    await expectText(page, 'Amina');
+    await expectText(page, 'Yusuf');
+
+    await page.getByRole('button', { name: 'Edit Amina profile' }).click();
+    await expectPath(page, /^\/profiles\/.+/);
+    await page.getByLabel('Display name').fill('Ami');
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await expectPath(page, '/profiles');
+    await expectText(page, 'Ami');
+
+    await page.getByRole('button', { name: 'Open Ami, age 6 profile' }).click();
+    await expectPath(page, '/home');
+    await expectText(page, 'Assalamu alaikum, Ami!');
+    await page.getByTestId('home-page').waitFor({ state: 'visible' });
+    if ((await page.locator('[data-testid^="home-lesson-card-"]').count()) !== 4) {
+      throw new Error('Child home: the four existing Phase One garden teasers were not preserved.');
+    }
+    if ((await page.locator('input').count()) !== 0) {
+      throw new Error('Child home: parent email or password controls appeared in the child interface.');
+    }
+    await page.goto(new URL('/profiles', baseUrl).toString(), {
+      waitUntil: 'load',
+      timeout: 90_000,
+    });
+    await expectPath(page, '/home');
+    await expectText(page, 'Assalamu alaikum, Ami!');
+    await page.getByRole('button', { name: 'Switch child profile' }).click();
+    await expectPath(page, '/switch-profile');
+    if ((await page.getByRole('button', { name: /Edit/ }).count()) !== 0) {
+      throw new Error('Child profile switcher: parent edit controls appeared in the child space.');
+    }
+    await page.getByRole('button', { name: 'Switch to Yusuf, age 9 profile' }).click();
+    await expectPath(page, '/home');
+    await expectText(page, 'Assalamu alaikum, Yusuf!');
+    await page.getByRole('button', { name: 'Switch child profile' }).click();
+    await expectPath(page, '/switch-profile');
+    await page.getByRole('button', { name: 'Switch to Ami, age 6 profile' }).click();
+    await expectPath(page, '/home');
+    await expectText(page, 'Assalamu alaikum, Ami!');
+    const storyCard = page.getByTestId('home-lesson-card-stories');
+    await storyCard.focus();
+    await page.keyboard.press('Enter');
+    await page.getByTestId('home-lesson-note-stories').waitFor({ state: 'visible' });
+    if ((await storyCard.getAttribute('aria-expanded')) !== 'true') {
+      throw new Error('Story Garden preview: keyboard activation did not expose expanded state.');
+    }
+    await page.keyboard.press('Space');
+    await page.getByTestId('home-lesson-note-stories').waitFor({ state: 'detached' });
+
+    await page.getByText('Explore', { exact: true }).click();
+    await expectPath(page, '/explore');
+    await expectText(page, 'A garden of discoveries');
+    if ((await page.getByTestId('explore-category-story-garden').count()) !== 1) {
+      throw new Error('Explore route: the planned Story Garden category is missing.');
+    }
+    const parentInfo = page.getByRole('button', { name: 'Parents manage child profiles' });
+    await parentInfo.focus();
+    await page.keyboard.press('Space');
+    await expectText(page, 'Child profiles use a display name, age, and decorative avatar');
+    if ((await parentInfo.getAttribute('aria-expanded')) !== 'true') {
+      throw new Error('Explore accordion: keyboard activation did not expose expanded state.');
+    }
+    await page.keyboard.press('Space');
+    await page.getByText('Child profiles use a display name, age, and decorative avatar', {
+      exact: false,
+    }).waitFor({ state: 'detached' });
+
+    await page.getByText('Home', { exact: true }).click();
+    await expectPath(page, '/home');
+    await page.reload({ waitUntil: 'load' });
+    await expectPath(page, '/home');
+    await expectText(page, 'Assalamu alaikum, Ami!');
+    console.log('PASS profiles and restoration: multiple profiles, edits, child separation, and reload work');
+
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto(new URL('/home', baseUrl).toString(), { waitUntil: 'load', timeout: 90_000 });
+    await expectPath(page, '/home');
+    await page.getByTestId('home-lesson-grid').waitFor({ state: 'visible' });
     const documentWidth = await page.evaluate(() =>
       Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
     );
-    if (documentWidth > viewportWidth + 1) {
+    if (documentWidth > 321) {
+      const offenders = await page.evaluate(() =>
+        [...document.querySelectorAll('*')]
+          .map((element) => {
+            const bounds = element.getBoundingClientRect();
+            return {
+              tag: element.tagName,
+              testId: element.getAttribute('data-testid'),
+              text: element.textContent?.trim().slice(0, 45),
+              left: Math.round(bounds.left),
+              right: Math.round(bounds.right),
+              width: Math.round(bounds.width),
+            };
+          })
+          .filter((element) => element.left < -1 || element.right > innerWidth + 1)
+          .slice(0, 12),
+      );
       throw new Error(
-        `Home phone viewport: page has horizontal overflow (${documentWidth}px > ${viewportWidth}px)`,
+        `Home at 320px: horizontal overflow (${documentWidth}px > 320px): ${JSON.stringify(offenders)}`,
       );
     }
-
-    async function assertInsideViewport(testId, description) {
-      const element = page.getByTestId(testId);
-      const bounds = await element.boundingBox();
-      if (!bounds) throw new Error(`Home phone viewport: ${description} is not visible`);
-      if (bounds.x < -1 || bounds.x + bounds.width > viewportWidth + 1) {
-        throw new Error(
-          `Home phone viewport: ${description} extends beyond the page width ` +
-            `(${bounds.x}px to ${bounds.x + bounds.width}px)`,
-        );
+    for (const testId of [
+      'home-page',
+      'home-hero',
+      'home-lesson-grid',
+      'home-parent-note',
+      'home-lesson-card-stories',
+      'home-lesson-card-quran',
+    ]) {
+      const bounds = await page.getByTestId(testId).boundingBox();
+      if (!bounds || bounds.x < -1 || bounds.x + bounds.width > 321) {
+        throw new Error(`Home at 320px: ${testId} is outside the viewport.`);
       }
     }
-
-    async function assertTextFits(testId, description, parentTestId) {
-      const text = page.getByTestId(testId);
-      const textBounds = await text.boundingBox();
-      const parentBounds = await page.getByTestId(parentTestId).boundingBox();
-      const content = await text.evaluate((element) => {
-        const range = document.createRange();
-        range.selectNodeContents(element);
-        const rects = [...range.getClientRects()].map(({ left, right, top, bottom }) => ({
-          left,
-          right,
-          top,
-          bottom,
-        }));
-        return {
-          text: element.textContent?.trim() ?? '',
-          clientWidth: element.clientWidth,
-          clientHeight: element.clientHeight,
-          scrollWidth: element.scrollWidth,
-          scrollHeight: element.scrollHeight,
-          rects,
-        };
-      });
-
-      if (!content.text || !textBounds || !parentBounds || content.rects.length === 0) {
-        throw new Error(`Home phone viewport: ${description} is missing or has no visible text`);
+    for (const testId of [
+      'home-hero-title',
+      'home-hero-body',
+      'home-lesson-title-stories',
+      'home-lesson-subtitle-stories',
+      'home-lesson-title-quran',
+      'home-lesson-subtitle-quran',
+      'home-parent-title',
+      'home-parent-body',
+    ]) {
+      const bounds = await page.getByTestId(testId).boundingBox();
+      if (!bounds || bounds.x < -1 || bounds.x + bounds.width > 321) {
+        throw new Error(`Home at 320px: ${testId} is outside the viewport.`);
       }
-      if (
-        content.scrollWidth > content.clientWidth + 1 ||
-        content.scrollHeight > content.clientHeight + 1
-      ) {
-        throw new Error(`Home phone viewport: ${description} overflows its text box`);
-      }
-      for (const rect of content.rects) {
-        if (
-          rect.left < textBounds.x - 4 ||
-          rect.right > textBounds.x + textBounds.width + 4 ||
-          rect.top < textBounds.y - 2 ||
-          rect.bottom > textBounds.y + textBounds.height + 2 ||
-          rect.left < parentBounds.x - 1 ||
-          rect.right > parentBounds.x + parentBounds.width + 1 ||
-          rect.top < parentBounds.y - 1 ||
-          rect.bottom > parentBounds.y + parentBounds.height + 1
-        ) {
-          throw new Error(
-            `Home phone viewport: ${description} is clipped by its container ` +
-              `(text ${JSON.stringify(textBounds)}, parent ${JSON.stringify(parentBounds)}, ` +
-              `range ${JSON.stringify(rect)})`,
-          );
-        }
+      const overflow = await page.getByTestId(testId).evaluate((element) => ({
+        x: element.scrollWidth > element.clientWidth + 1,
+        y: element.scrollHeight > element.clientHeight + 1,
+      }));
+      if (overflow.x || overflow.y) {
+        throw new Error(`Home at 320px: ${testId} clips its text.`);
       }
     }
+    console.log('PASS Home at 320px: all learning areas fit without horizontal clipping');
 
-    await assertInsideViewport('home-page', 'Home content');
-    await assertInsideViewport('home-hero', 'hero');
-    await assertInsideViewport('home-lesson-grid', 'lesson cards');
-    await assertInsideViewport('home-parent-note', 'parent note');
-
-    const cards = page.locator('[data-testid^="home-lesson-card-"]');
-    if ((await cards.count()) !== 4) {
-      throw new Error('Home phone viewport: expected all four lesson cards');
-    }
-    for (const card of await cards.all()) {
-      const testId = await card.getAttribute('data-testid');
-      await assertInsideViewport(testId, `lesson card ${testId}`);
-      const lessonId = testId.replace('home-lesson-card-', '');
-      await assertTextFits(`home-lesson-title-${lessonId}`, `${lessonId} title`, testId);
-      await assertTextFits(`home-lesson-subtitle-${lessonId}`, `${lessonId} subtitle`, testId);
-    }
-
-    await assertTextFits('home-hero-title', 'hero title', 'home-hero');
-    await assertTextFits('home-hero-body', 'hero description', 'home-hero');
-    await assertTextFits('home-parent-title', 'parent note title', 'home-parent-note');
-    await assertTextFits('home-parent-body', 'parent note description', 'home-parent-note');
-
-    console.log(
-      `PASS / at ${viewportWidth}px: hero, all lesson cards, and parent note fit without clipping`,
-    );
+    await page.getByRole('button', { name: 'Switch child profile' }).click();
+    await expectPath(page, '/switch-profile');
+    await page.getByRole('button', { name: 'End demo child session' }).click();
+    await expectPath(page, '/auth');
+    await page.getByRole('button', { name: 'Continue in demo mode' }).click();
+    await expectPath(page, '/profiles');
+    await page.getByRole('button', { name: 'Edit Yusuf profile' }).click();
+    await expectPath(page, /^\/profiles\/.+/);
+    await page.getByRole('button', { name: 'Delete profile' }).click();
+    await expectText(page, 'Delete Yusuf’s profile?');
+    await page.getByRole('button', { name: 'Delete profile' }).last().click();
+    await expectPath(page, '/profiles');
+    await expectText(page, 'Ami');
+    await page.waitForFunction(() => !document.body.innerText.includes('Yusuf'));
+    await page.reload({ waitUntil: 'load' });
+    await expectPath(page, '/profiles');
+    await page.waitForFunction(() => !document.body.innerText.includes('Yusuf'));
+    console.log('PASS profile management: deletion requires confirmation and persists locally');
+    await assertNoProblems(problems, 'Parent and child journey');
   } finally {
     await context.close();
   }
@@ -336,15 +413,7 @@ if (production) {
 
 const serverArgs = production
   ? [cliPath, 'serve', 'dist', '--port', String(port)]
-  : [
-      cliPath,
-      'start',
-      '--web',
-      '--host',
-      'localhost',
-      '--port',
-      String(port),
-    ];
+  : [cliPath, 'start', '--web', '--host', 'localhost', '--port', String(port)];
 const server = spawn(process.execPath, serverArgs, {
   env: { ...process.env, BROWSER: 'none', CI: '1' },
   stdio: ['ignore', 'pipe', 'pipe'],
@@ -360,16 +429,24 @@ server.stderr.setEncoding('utf8').on('data', (chunk) => {
 let browser;
 try {
   await waitForServer(baseUrl, server, () => serverOutput);
+  const serverResponse = await fetch(baseUrl);
+  const serverHtml = await serverResponse.text();
+  if (
+    !serverResponse.ok ||
+    !serverHtml.toLowerCase().includes('little deen') ||
+    !serverHtml.includes('Preparing your family')
+  ) {
+    throw new Error('Expo web server did not render the Little Deen entry screen.');
+  }
   browser = await chromium.launch({
     ...(executablePath ? { executablePath } : {}),
     headless: true,
     args: ['--no-sandbox'],
   });
 
-  for (const route of routes) {
-    await checkRoute(browser, baseUrl, route);
-  }
-  await checkHomeAtPhoneWidth(browser, baseUrl);
+  await checkFreshInstallRoute(browser, baseUrl);
+  await checkProtectedDeepLink(browser, baseUrl);
+  await checkParentAndChildJourney(browser, baseUrl);
 } catch (error) {
   console.error(error);
   if (serverOutput) {

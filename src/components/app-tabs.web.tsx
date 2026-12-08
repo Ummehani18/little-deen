@@ -7,7 +7,7 @@ import {
   TabListProps,
 } from 'expo-router/ui';
 import type { ComponentRef, Ref } from 'react';
-import { Pressable, View, StyleSheet } from 'react-native';
+import { Pressable, View, StyleSheet, useWindowDimensions } from 'react-native';
 
 import { BrandColors, MaxContentWidth, Spacing } from '@/constants/theme';
 
@@ -15,12 +15,13 @@ import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
 export default function AppTabs() {
+  const compact = useWindowDimensions().width < 420;
   return (
     <Tabs>
       <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
-        <CustomTabList>
-          <TabTrigger name="home" href="/" asChild>
+        <CustomTabList compact={compact}>
+          <TabTrigger name="home" href="/home" asChild>
             <TabButton>Home</TabButton>
           </TabTrigger>
           <TabTrigger name="explore" href="/explore" asChild>
@@ -49,19 +50,23 @@ export function TabButton({ children, isFocused, ref, ...props }: TabTriggerSlot
   );
 }
 
-export function CustomTabList(props: TabListProps) {
+export function CustomTabList({ compact = false, ...props }: TabListProps & { compact?: boolean }) {
   return (
-    <View {...props} style={styles.tabListContainer}>
-      <ThemedView type="backgroundElement" style={styles.innerContainer}>
-        <View style={styles.brandLockup}>
-          <View style={styles.brandMark}>
-            <ThemedText style={styles.brandMarkText}>L</ThemedText>
+    <View {...props} style={[styles.tabListContainer, compact && styles.compactTabList]}>
+      <ThemedView
+        type="backgroundElement"
+        style={[styles.innerContainer, compact && styles.compactInnerContainer]}>
+        {!compact ? (
+          <View style={styles.brandLockup}>
+            <View style={styles.brandMark}>
+              <ThemedText style={styles.brandMarkText}>L</ThemedText>
+            </View>
+            <View>
+              <ThemedText type="smallBold" style={styles.brandText}>Little Deen</ThemedText>
+              <ThemedText style={styles.brandCaption}>GROWING WITH GOODNESS</ThemedText>
+            </View>
           </View>
-          <View>
-            <ThemedText type="smallBold" style={styles.brandText}>Little Deen</ThemedText>
-            <ThemedText style={styles.brandCaption}>GROWING WITH GOODNESS</ThemedText>
-          </View>
-        </View>
+        ) : null}
 
         {props.children}
       </ThemedView>
@@ -73,6 +78,7 @@ const styles = StyleSheet.create({
   tabListContainer: {
     position: 'absolute',
     width: '100%',
+    alignSelf: 'stretch',
     bottom: 12,
     padding: Spacing.three,
     justifyContent: 'center',
@@ -80,6 +86,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   innerContainer: {
+    width: '100%',
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.five,
     borderRadius: Spacing.five,
@@ -91,6 +98,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: BrandColors.border,
     backgroundColor: BrandColors.paper,
+  },
+  compactTabList: {
+    paddingHorizontal: 10,
+  },
+  compactInnerContainer: {
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.three,
   },
   brandText: {
     color: BrandColors.ink,
