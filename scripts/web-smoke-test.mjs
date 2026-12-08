@@ -4,6 +4,7 @@ import { createServer } from 'node:net';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
 
+const production = process.argv.includes('--production');
 const routes = [
   { path: '/', content: ['little deen', 'Story Garden'] },
   { path: '/explore', content: ['Explore', 'Expo documentation'] },
@@ -56,11 +57,9 @@ function isHydrationWarning(message) {
   );
 }
 
-function isRouteBundleRequest(request) {
-  return (
-    request.resourceType() === 'script' ||
-    /\.(?:bundle|js)(?:$|[?#])/i.test(request.url()) ||
-    /\/_expo\/static\//i.test(request.url())
+function isLocalAssetRequest(request) {
+  return ['font', 'image', 'media', 'script', 'stylesheet'].includes(
+    request.resourceType(),
   );
 }
 
@@ -95,19 +94,19 @@ async function checkRoute(browser, baseUrl, route) {
   page.on('requestfailed', (request) => {
     if (
       new URL(request.url()).origin === localOrigin &&
-      isRouteBundleRequest(request)
+      isLocalAssetRequest(request)
     ) {
-      problems.push(`route bundle request failed: ${request.url()} (${request.failure()?.errorText})`);
+      problems.push(`local asset request failed: ${request.url()} (${request.failure()?.errorText})`);
     }
   });
   page.on('response', (response) => {
     const request = response.request();
     if (
       new URL(response.url()).origin === localOrigin &&
-      isRouteBundleRequest(request) &&
+      isLocalAssetRequest(request) &&
       response.status() >= 400
     ) {
-      problems.push(`route bundle returned HTTP ${response.status()}: ${response.url()}`);
+      problems.push(`local asset returned HTTP ${response.status()}: ${response.url()}`);
     }
   });
 
@@ -259,22 +258,65 @@ async function checkHomeAtPhoneWidth(browser, baseUrl) {
 const port = Number(process.env.EXPO_SMOKE_PORT) || (await getAvailablePort());
 const baseUrl = `http://127.0.0.1:${port}`;
 let serverOutput = '';
-const server = spawn(
-  process.execPath,
-  [
-    'node_modules/expo/bin/cli',
-    'start',
-    '--web',
-    '--host',
-    'localhost',
-    '--port',
-    String(port),
-  ],
-  {
-    env: { ...process.env, BROWSER: 'none', CI: '1' },
-    stdio: ['ignore', 'pipe', 'pipe'],
-  },
-);
+const cliPath = 'node_modules/expo/bin/cli';
+
+async function runExport() {
+  const build = spawn(
+    process.execPath,
+    [cliPath, 'export', '--platform', 'web', '--output-dir', 'dist'],
+    {
+      env: {
+        ...process.env,
+        BROWSER: 'none',
+        CI: '1',
+        EXPO_NO_TELEMETRY: '1',
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    },
+  );
+  let output = '';
+  build.stdout.setEncoding('utf8').on('data', (chunk) => {
+    output += chunk;
+    process.stdout.write(chunk);
+  });
+  build.stderr.setEncoding('utf8').on('data', (chunk) => {
+    output += chunk;
+    process.stderr.write(chunk);
+  });
+
+  const exitCode = await new Promise((resolve, reject) => {
+    build.once('error', reject);
+    build.once('close', resolve);
+  });
+  if (exitCode !== 0) {
+    throw new Error(`Expo production web export failed with exit code ${exitCode}.\n${output}`);
+  }
+}
+
+if (production) {
+  try {
+    await runExport();
+  } catch (error) {
+    console.error(error);
+    process.exit(1);
+  }
+}
+
+const serverArgs = production
+  ? [cliPath, 'serve', 'dist', '--port', String(port)]
+  : [
+      cliPath,
+      'start',
+      '--web',
+      '--host',
+      'localhost',
+      '--port',
+      String(port),
+    ];
+const server = spawn(process.execPath, serverArgs, {
+  env: { ...process.env, BROWSER: 'none', CI: '1' },
+  stdio: ['ignore', 'pipe', 'pipe'],
+});
 
 server.stdout.setEncoding('utf8').on('data', (chunk) => {
   serverOutput += chunk;
@@ -298,7 +340,9 @@ try {
   await checkHomeAtPhoneWidth(browser, baseUrl);
 } catch (error) {
   console.error(error);
-  if (serverOutput) console.error(`\nExpo output:\n${serverOutput}`);
+  if (serverOutput) {
+    console.error(`\nExpo ${production ? 'production server' : 'web server'} output:\n${serverOutput}`);
+  }
   process.exitCode = 1;
 } finally {
   await browser?.close();

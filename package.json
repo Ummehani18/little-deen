@@ -49,6 +49,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "test:web-smoke": "node scripts/web-smoke-test.mjs",
+    "test:web-export": "node scripts/web-smoke-test.mjs --production",
     "lint": "expo lint"
   },
   "private": true
