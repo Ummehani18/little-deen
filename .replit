@@ -27,7 +27,7 @@ outputType = "webview"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "BROWSER=none npm run web -- --port 5000 --host lan"
+args = "BROWSER=none npx expo start --go --tunnel ngrok --web --port 5000"
 waitForPort = 5000
 
 [[ports]]
