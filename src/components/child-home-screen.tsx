@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, type Href } from 'expo-router';
 
@@ -112,23 +112,25 @@ export function ChildHome({ profile }: ChildHomeProps) {
                   <View style={styles.footnoteDivider} />
                   <ThemedText style={styles.footnoteText}>Small steps, beautiful beginnings</ThemedText>
                 </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Preview Story Garden"
+                  onPress={() => setExpandedLesson((current) => (current === 'stories' ? null : 'stories'))}
+                  style={({ pressed }) => [styles.welcomeAction, pressed && styles.pressed]}>
+                  <ThemedText style={styles.welcomeActionText}>Wander into Story Garden</ThemedText>
+                  <ThemedText aria-hidden style={styles.welcomeActionArrow}>→</ThemedText>
+                </Pressable>
               </View>
               <View
                 pointerEvents="none"
                 accessibilityElementsHidden
                 importantForAccessibility="no-hide-descendants"
                 style={styles.welcomeArt}>
-                <View style={styles.welcomeSun} />
-                <View style={styles.welcomeHillBack} />
-                <View style={styles.welcomeHillFront} />
-                <View style={styles.welcomeArch}>
-                  <View style={styles.welcomeArchOpening} />
-                </View>
-                <View style={styles.welcomeBook}>
-                  <View style={styles.welcomeBookSpine} />
-                  <View style={styles.welcomeBookLine} />
-                </View>
-                <View style={styles.welcomeStar} />
+                <Image
+                  source={require('../assets/images/storybook-garden-hero.jpg')}
+                  resizeMode="cover"
+                  style={styles.welcomeIllustration}
+                />
               </View>
             </View>
 
@@ -403,18 +405,18 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   welcomeCard: {
-    minHeight: 232,
+    minHeight: 254,
     justifyContent: 'flex-start',
-    paddingHorizontal: 21,
-    paddingTop: 18,
-    paddingBottom: 92,
+    paddingHorizontal: 22,
+    paddingTop: 22,
+    paddingBottom: 18,
     borderRadius: 30,
-    backgroundColor: '#DFF2FD',
+    backgroundColor: Palette.sky,
     overflow: 'hidden',
   },
   welcomeCopy: {
     zIndex: 2,
-    maxWidth: 310,
+    maxWidth: '62%',
   },
   welcomeEyebrow: {
     flexDirection: 'row',
@@ -454,6 +456,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 9,
   },
+  welcomeAction: {
+    alignSelf: 'flex-start',
+    minHeight: 40,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 12,
+    paddingHorizontal: 12,
+    borderRadius: 14,
+    backgroundColor: Palette.teal,
+  },
+  welcomeActionText: {
+    color: Palette.cream,
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  welcomeActionArrow: {
+    color: Palette.sunshine,
+    fontSize: 16,
+    fontWeight: '900',
+  },
   arabicGreeting: {
     color: Palette.plum,
     fontSize: 15,
@@ -470,11 +493,17 @@ const styles = StyleSheet.create({
   },
   welcomeArt: {
     position: 'absolute',
-    right: 0,
+    right: -2,
     bottom: 0,
-    width: 235,
-    height: 96,
+    width: '58%',
+    height: '100%',
     overflow: 'hidden',
+    borderTopLeftRadius: 100,
+  },
+  welcomeIllustration: {
+    width: '100%',
+    height: '100%',
+    opacity: 0.94,
   },
   welcomeSun: {
     position: 'absolute',

@@ -32,15 +32,16 @@ const styles = StyleSheet.create({
     gap: 7,
   },
   eyebrow: {
-    color: Palette.garden,
+    color: Palette.teal,
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 1.2,
   },
   title: {
-    color: Palette.plum,
+    color: Palette.ocean,
     fontSize: 29,
-    lineHeight: 35,
+    lineHeight: 36,
+    fontWeight: '800',
   },
   description: {
     color: Palette.muted,

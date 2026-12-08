@@ -8,34 +8,39 @@ import '@/global.css';
 import { Platform } from 'react-native';
 
 export const Palette = {
-  sunshine: '#FFD45C',
-  coral: '#FF806D',
-  garden: '#65B889',
-  sky: '#79C9ED',
-  lavender: '#B8A5E8',
-  peach: '#FFB98E',
-  cream: '#FFF8E9',
-  plum: '#403453',
-  white: '#FFFFFF',
-  border: '#E9E1D4',
-  muted: '#746D7F',
+  ocean: '#174E78',
+  teal: '#16485B',
+  cream: '#FFF7E8',
+  coral: '#FF9878',
+  sunshine: '#FFC94A',
+  garden: '#A8C77A',
+  mint: '#DDECCB',
+  sky: '#9BDCF2',
+  pink: '#FFC4C5',
+  peach: '#FFE1C2',
+  plum: '#16485B',
+  white: '#FFFCF5',
+  border: '#E8DCC8',
+  muted: '#617781',
+  lavender: '#D9D5EF',
 } as const;
 
 export const CategoryColors = {
-  islamicKnowledge: Palette.sky,
+  islamicKnowledge: Palette.ocean,
   wordQuest: Palette.coral,
   tasbeehGarden: Palette.garden,
-  storyGarden: Palette.lavender,
+  storyGarden: Palette.pink,
   duaGarden: Palette.peach,
-  quranCorner: Palette.sunshine,
+  quranCorner: Palette.mint,
+  activities: Palette.sky,
 } as const;
 
 // Keep the previous token names available while existing routes are migrated.
 export const BrandColors = {
   paper: Palette.cream,
-  ink: Palette.plum,
+  ink: Palette.ocean,
   muted: Palette.muted,
-  teal: Palette.garden,
+  teal: Palette.teal,
   yellow: Palette.sunshine,
   coral: Palette.coral,
   lilac: Palette.lavender,
@@ -45,18 +50,18 @@ export const BrandColors = {
 
 export const Colors = {
   light: {
-    text: Palette.plum,
+    text: Palette.ocean,
     background: Palette.cream,
     backgroundElement: Palette.white,
-    backgroundSelected: '#F7EECF',
+    backgroundSelected: Palette.peach,
     textSecondary: Palette.muted,
   },
   dark: {
-    text: '#FFF9EF',
-    background: '#30273F',
-    backgroundElement: '#403453',
-    backgroundSelected: '#584568',
-    textSecondary: '#D3C7E5',
+    text: Palette.cream,
+    background: Palette.teal,
+    backgroundElement: Palette.ocean,
+    backgroundSelected: '#286577',
+    textSecondary: '#C9DCE0',
   },
 } as const;
 
@@ -64,30 +69,38 @@ export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 export const Fonts = Platform.select({
   ios: {
-    sans: 'ui-rounded',
+    sans: 'Nunito_400Regular',
+    bold: 'Nunito_700Bold',
+    extraBold: 'Nunito_800ExtraBold',
     serif: 'ui-serif',
-    rounded: 'ui-rounded',
+    rounded: 'Quicksand_600SemiBold',
     mono: 'ui-monospace',
     arabic: 'NotoNaskhArabic_400Regular',
   },
   android: {
-    sans: 'sans-serif-rounded',
+    sans: 'Nunito_400Regular',
+    bold: 'Nunito_700Bold',
+    extraBold: 'Nunito_800ExtraBold',
     serif: 'serif',
-    rounded: 'sans-serif-rounded',
+    rounded: 'Quicksand_600SemiBold',
     mono: 'monospace',
     arabic: 'NotoNaskhArabic_400Regular',
   },
   web: {
-    sans: 'var(--font-rounded)',
+    sans: 'Nunito_400Regular',
+    bold: 'Nunito_700Bold',
+    extraBold: 'Nunito_800ExtraBold',
     serif: 'serif',
-    rounded: 'var(--font-rounded)',
+    rounded: 'Quicksand_600SemiBold',
     mono: 'monospace',
     arabic: 'NotoNaskhArabic_400Regular',
   },
   default: {
-    sans: 'system',
+    sans: 'Nunito_400Regular',
+    bold: 'Nunito_700Bold',
+    extraBold: 'Nunito_800ExtraBold',
     serif: 'serif',
-    rounded: 'system',
+    rounded: 'Quicksand_600SemiBold',
     mono: 'monospace',
     arabic: 'NotoNaskhArabic_400Regular',
   },

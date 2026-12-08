@@ -73,6 +73,10 @@ const styles = StyleSheet.create({
     borderColor: Palette.border,
     borderRadius: 16,
     backgroundColor: Palette.white,
+    shadowColor: Palette.ocean,
+    shadowOpacity: 0.03,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
     paddingHorizontal: 14,
   },
   inputError: {

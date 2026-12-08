@@ -12,10 +12,10 @@ export function DecorativeBackground({ children, style }: DecorativeBackgroundPr
     <View style={[styles.container, style]}>
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         <View style={styles.sun} />
-        <View style={styles.moonCutout} />
         <View style={styles.starOne} />
         <View style={styles.starTwo} />
         <View style={styles.gardenBand} />
+        <View style={styles.gardenBandBack} />
       </View>
       {children}
     </View>
@@ -35,18 +35,8 @@ const styles = StyleSheet.create({
     width: 160,
     height: 160,
     borderRadius: 80,
-    backgroundColor: '#FFEAB1',
-    opacity: 0.75,
-  },
-  moonCutout: {
-    position: 'absolute',
-    top: 72,
-    right: 38,
-    width: 29,
-    height: 29,
-    borderRadius: 15,
-    backgroundColor: Palette.white,
-    opacity: 0.8,
+    backgroundColor: Palette.sunshine,
+    opacity: 0.16,
   },
   starOne: {
     position: 'absolute',
@@ -73,7 +63,17 @@ const styles = StyleSheet.create({
     bottom: -90,
     height: 190,
     borderRadius: 140,
-    backgroundColor: '#E4F1D9',
-    opacity: 0.8,
+    backgroundColor: Palette.mint,
+    opacity: 0.65,
+  },
+  gardenBandBack: {
+    position: 'absolute',
+    left: -80,
+    right: -70,
+    bottom: -118,
+    height: 190,
+    borderRadius: 140,
+    backgroundColor: Palette.garden,
+    opacity: 0.12,
   },
 });

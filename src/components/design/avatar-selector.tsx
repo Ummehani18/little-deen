@@ -6,11 +6,11 @@ import type { AvatarId } from '@/types/journey';
 import { ThemedText } from '../themed-text';
 
 export const AVATAR_OPTIONS = [
-  { id: 'moon', label: 'Moon', color: Palette.lavender },
+  { id: 'moon', label: 'Moon', color: Palette.sky },
   { id: 'star', label: 'Star', color: Palette.sunshine },
   { id: 'lantern', label: 'Lantern', color: Palette.peach },
   { id: 'book', label: 'Book', color: Palette.sky },
-  { id: 'garden', label: 'Garden', color: Palette.garden },
+  { id: 'garden', label: 'Garden', color: Palette.mint },
   { id: 'arch', label: 'Arch', color: Palette.coral },
 ] as const;
 
@@ -110,8 +110,8 @@ const styles = StyleSheet.create({
     padding: 5,
   },
   selectedOption: {
-    borderColor: Palette.plum,
-    backgroundColor: '#FFFDF8',
+    borderColor: Palette.teal,
+    backgroundColor: Palette.white,
   },
   optionLabel: {
     color: Palette.plum,

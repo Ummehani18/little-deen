@@ -1,91 +1,54 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
+import { OfficialSocialButton } from 'react-native-nitro-auth/official-buttons';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
 
 import { DecorativeBackground } from '@/components/design/decorative-background';
-import { FormContainer } from '@/components/design/form-container';
-import { InputField } from '@/components/design/input-field';
 import { PrimaryButton } from '@/components/design/primary-button';
-import { SecondaryButton } from '@/components/design/secondary-button';
 import { SectionHeader } from '@/components/design/section-header';
 import { ThemedText } from '@/components/themed-text';
-import { authService } from '@/services/auth-service';
-import { useJourney } from '@/providers/journey-provider';
 import { Palette } from '@/constants/theme';
+import { useJourney } from '@/providers/journey-provider';
+import { authService } from '@/services/auth-service';
+import { getSelectedProfile, type JourneySnapshot } from '@/types/journey';
 
-type AuthMode = 'sign-in' | 'create-account';
-
-function validateEmail(value: string) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+function getParentDestination(journey: JourneySnapshot): Href {
+  if (journey.profiles.length === 0) return '/profiles/new';
+  if (getSelectedProfile(journey)) return '/home';
+  return '/profiles';
 }
 
 export default function ParentAuthScreen() {
-  const { beginDemoSession } = useJourney();
-  const [mode, setMode] = useState<AuthMode>('sign-in');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const { beginDemoSession, beginGoogleSession } = useJourney();
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [demoLoading, setDemoLoading] = useState(false);
-  const [emailError, setEmailError] = useState('');
-  const [passwordError, setPasswordError] = useState('');
   const [message, setMessage] = useState('');
+  const googleConfigured = authService.googleConfigured();
 
-  async function handleSubmit() {
-    const nextEmailError = validateEmail(email) ? '' : 'Enter a valid parent email address.';
-    const nextPasswordError =
-      password.length >= 8 ? '' : 'Use at least 8 characters for the password.';
-    setEmailError(nextEmailError);
-    setPasswordError(nextPasswordError);
+  async function handleGoogleSignIn() {
+    setGoogleLoading(true);
     setMessage('');
-    if (nextEmailError || nextPasswordError) return;
-
-    setLoading(true);
     try {
-      const result =
-        mode === 'sign-in'
-          ? await authService.signInWithEmail(email.trim(), password)
-          : await authService.createAccount(email.trim(), password);
-      setMessage(result.message);
-      setPassword('');
-    } catch (submitError) {
-      setMessage(
-        submitError instanceof Error
-          ? submitError.message
-          : 'Parent sign-in is unavailable. No account was created.',
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function handleGoogle() {
-    try {
-      setMessage((await authService.signInWithGoogle()).message);
+      const identity = await authService.signInWithGoogle();
+      const signedInJourney = await beginGoogleSession(identity);
+      router.replace(getParentDestination(signedInJourney));
     } catch (authError) {
       setMessage(
         authError instanceof Error
           ? authError.message
-          : 'Google sign-in is unavailable. No account was created.',
+          : 'Google sign-in could not be completed. No account was changed.',
       );
+    } finally {
+      setGoogleLoading(false);
     }
-  }
-
-  async function handleForgotPassword() {
-    if (!validateEmail(email)) {
-      setEmailError('Enter your email first. Password recovery is not connected yet.');
-      return;
-    }
-    setEmailError('');
-    setMessage((await authService.requestPasswordReset(email.trim())).message);
   }
 
   async function handleDemoMode() {
     setDemoLoading(true);
     setMessage('');
     try {
-      await beginDemoSession();
-      router.replace('/');
+      const demoJourney = await beginDemoSession();
+      router.replace(getParentDestination(demoJourney));
     } catch (demoError) {
       setMessage(
         demoError instanceof Error
@@ -109,103 +72,41 @@ export default function ParentAuthScreen() {
             </View>
             <ThemedText style={styles.logoText}>Little Deen</ThemedText>
           </View>
+          <Image
+            source={require('../../assets/images/storybook-garden-wide.jpg')}
+            resizeMode="cover"
+            accessibilityLabel="A quiet storybook garden"
+            style={styles.heroImage}
+          />
 
           <View style={styles.card}>
             <SectionHeader
-              eyebrow="FOR PARENTS"
+              eyebrow="PARENT SPACE"
               title="A gentle start for your family"
-              description="Parents manage the account and profiles. Children do not need an email or account."
+              description="Parents sign in and manage family profiles. Children use separate learning spaces without needing an account."
             />
 
-            <View style={styles.modeSwitch} accessibilityRole="tablist">
-              <Pressable
-                accessibilityRole="tab"
-                accessibilityState={{ selected: mode === 'sign-in' }}
-                onPress={() => {
-                  setMode('sign-in');
-                  setMessage('');
-                }}
-                style={[styles.modeButton, mode === 'sign-in' && styles.modeSelected]}>
-                <ThemedText style={[styles.modeText, mode === 'sign-in' && styles.modeTextSelected]}>
-                  Sign In
+            <View style={styles.googleArea}>
+              <OfficialSocialButton
+                provider="google"
+                appearance="light"
+                shape="rectangular"
+                disabled={!googleConfigured || googleLoading || demoLoading}
+                loading={googleLoading}
+                onPress={handleGoogleSignIn}
+                style={styles.googleButton}
+              />
+              {!googleConfigured ? (
+                <ThemedText type="small" style={styles.setupNote}>
+                  {authService.googleConfigurationMessage()}
                 </ThemedText>
-              </Pressable>
-              <Pressable
-                accessibilityRole="tab"
-                accessibilityState={{ selected: mode === 'create-account' }}
-                onPress={() => {
-                  setMode('create-account');
-                  setMessage('');
-                }}
-                style={[styles.modeButton, mode === 'create-account' && styles.modeSelected]}>
-                <ThemedText
-                  style={[
-                    styles.modeText,
-                    mode === 'create-account' && styles.modeTextSelected,
-                  ]}>
-                  Create Account
+              ) : (
+                <ThemedText type="small" style={styles.providerNote}>
+                  Google verifies the parent sign-in on this device. Profiles stay local and are
+                  not backed up or synced.
                 </ThemedText>
-              </Pressable>
+              )}
             </View>
-
-            <FormContainer onSubmit={() => void handleSubmit()}>
-              <InputField
-                autoCapitalize="none"
-                autoComplete="email"
-                keyboardType="email-address"
-                label="Parent email"
-                placeholder="you@example.com"
-                value={email}
-                onChangeText={(value) => {
-                  setEmail(value);
-                  setEmailError('');
-                }}
-                error={emailError}
-              />
-              <InputField
-                autoCapitalize="none"
-                autoComplete="off"
-                label="Password"
-                placeholder="At least 8 characters"
-                secureTextEntry={!showPassword}
-                value={password}
-                onChangeText={(value) => {
-                  setPassword(value);
-                  setPasswordError('');
-                }}
-                error={passwordError}
-                trailingAction={
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
-                    onPress={() => setShowPassword((visible) => !visible)}
-                    style={styles.showPassword}>
-                    <ThemedText type="smallBold" style={styles.showPasswordText}>
-                      {showPassword ? 'Hide' : 'Show'}
-                    </ThemedText>
-                  </Pressable>
-                }
-              />
-
-              {message ? (
-                <ThemedText accessibilityRole="alert" style={styles.message}>
-                  {message}
-                </ThemedText>
-              ) : null}
-
-              <PrimaryButton loading={loading} onPress={handleSubmit}>
-                {mode === 'sign-in' ? 'Sign In' : 'Create Account'}
-              </PrimaryButton>
-            </FormContainer>
-
-            <Pressable
-              accessibilityRole="button"
-              onPress={handleForgotPassword}
-              style={styles.forgotButton}>
-              <ThemedText type="smallBold" style={styles.forgotText}>
-                Forgot password?
-              </ThemedText>
-            </Pressable>
 
             <View style={styles.divider}>
               <View style={styles.dividerLine} />
@@ -215,26 +116,29 @@ export default function ParentAuthScreen() {
               <View style={styles.dividerLine} />
             </View>
 
-            <SecondaryButton onPress={handleGoogle}>Continue with Google</SecondaryButton>
-            <ThemedText type="small" style={styles.providerNote}>
-              Real sign-in, account creation, password recovery, and Google sign-in are not
-              configured yet. These actions will never report a successful login.
-            </ThemedText>
-
             <View style={styles.demoPanel}>
               <ThemedText style={styles.demoTitle}>Try demo parent mode</ThemedText>
               <ThemedText type="small" style={styles.demoBody}>
-                Demo mode saves a local parent session and child profiles on this device only.
-                It is not a real account and is not backed up.
+                Demo mode is separate from Google sign-in. It stores child profiles on this device
+                only and does not verify a parent account.
               </ThemedText>
-              <PrimaryButton loading={demoLoading} onPress={handleDemoMode}>
+              <PrimaryButton
+                disabled={googleLoading}
+                loading={demoLoading}
+                onPress={handleDemoMode}>
                 Continue in demo mode
               </PrimaryButton>
             </View>
+
+            {message ? (
+              <ThemedText accessibilityRole="alert" style={styles.message}>
+                {message}
+              </ThemedText>
+            ) : null}
           </View>
 
           <ThemedText type="small" style={styles.footer}>
-            Your child can use a learning profile without an email address.
+            Child profiles remain on this device. There is no cloud backup or server account.
           </ThemedText>
         </View>
       </ScrollView>
@@ -246,6 +150,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     alignItems: 'center',
+    justifyContent: 'center',
     paddingHorizontal: 20,
     paddingVertical: 24,
   },
@@ -261,11 +166,18 @@ const styles = StyleSheet.create({
     gap: 10,
     marginTop: 14,
   },
+  heroImage: {
+    width: '100%',
+    height: 180,
+    borderRadius: 26,
+    borderWidth: 4,
+    borderColor: Palette.white,
+  },
   logoMark: {
     width: 38,
     height: 38,
     borderRadius: 14,
-    backgroundColor: Palette.plum,
+    backgroundColor: Palette.ocean,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -282,17 +194,17 @@ const styles = StyleSheet.create({
     top: 7,
     left: 17,
     borderRadius: 9,
-    backgroundColor: Palette.plum,
+    backgroundColor: Palette.ocean,
   },
   logoText: {
-    color: Palette.plum,
+    color: Palette.ocean,
     fontSize: 22,
     fontWeight: '900',
   },
   card: {
-    gap: 16,
+    gap: 20,
     borderRadius: 28,
-    backgroundColor: '#FFFEFA',
+    backgroundColor: Palette.white,
     padding: 22,
     shadowColor: Palette.plum,
     shadowOpacity: 0.08,
@@ -300,55 +212,23 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
     elevation: 3,
   },
-  modeSwitch: {
-    flexDirection: 'row',
-    gap: 8,
-    padding: 5,
-    borderRadius: 18,
-    backgroundColor: '#F2ECF8',
-  },
-  modeButton: {
-    flex: 1,
-    minHeight: 44,
+  googleArea: {
+    gap: 10,
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 8,
-    borderRadius: 14,
   },
-  modeSelected: {
-    backgroundColor: Palette.white,
+  googleButton: {
+    width: '100%',
+    minHeight: 50,
   },
-  modeText: {
-    color: Palette.muted,
-    fontSize: 13,
+  setupNote: {
+    color: '#8A5132',
     textAlign: 'center',
+    lineHeight: 18,
   },
-  modeTextSelected: {
-    color: Palette.plum,
-    fontWeight: '800',
-  },
-  showPassword: {
-    minWidth: 46,
-    minHeight: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  showPasswordText: {
-    color: Palette.garden,
-  },
-  message: {
-    color: '#9D3E40',
-    fontSize: 13,
-    lineHeight: 19,
-  },
-  forgotButton: {
-    alignSelf: 'flex-end',
-    minHeight: 42,
-    justifyContent: 'center',
-    paddingHorizontal: 6,
-  },
-  forgotText: {
-    color: Palette.garden,
+  providerNote: {
+    color: Palette.muted,
+    textAlign: 'center',
+    lineHeight: 18,
   },
   divider: {
     flexDirection: 'row',
@@ -364,20 +244,14 @@ const styles = StyleSheet.create({
     color: Palette.muted,
     fontSize: 11,
   },
-  providerNote: {
-    color: Palette.muted,
-    fontSize: 11,
-    lineHeight: 16,
-    textAlign: 'center',
-  },
   demoPanel: {
     gap: 10,
     borderRadius: 20,
-    backgroundColor: '#E8F4E9',
+    backgroundColor: Palette.mint,
     padding: 16,
   },
   demoTitle: {
-    color: Palette.plum,
+    color: Palette.ocean,
     fontSize: 16,
     fontWeight: '800',
   },
@@ -386,8 +260,14 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 18,
   },
+  message: {
+    color: '#9D3E40',
+    fontSize: 13,
+    lineHeight: 19,
+  },
   footer: {
     color: Palette.muted,
+    lineHeight: 18,
     textAlign: 'center',
     marginBottom: 12,
   },

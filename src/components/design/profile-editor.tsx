@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { AvatarSelector } from '@/components/design/avatar-selector';
 import { InputField } from '@/components/design/input-field';
@@ -48,6 +48,12 @@ export function ProfileEditor({ initialProfile, saveLabel, onSave }: ProfileEdit
 
   return (
     <View style={styles.form}>
+      <Image
+        source={require('../../assets/images/story-garden-wide.jpg')}
+        resizeMode="cover"
+        accessibilityLabel="The Story Garden treehouse"
+        style={styles.gardenImage}
+      />
       <InputField
         autoCapitalize="words"
         autoComplete="off"
@@ -112,11 +118,18 @@ const styles = StyleSheet.create({
   form: {
     gap: 22,
   },
+  gardenImage: {
+    width: '100%',
+    height: 132,
+    borderRadius: 24,
+    borderWidth: 4,
+    borderColor: Palette.white,
+  },
   fieldGroup: {
     gap: 10,
   },
   fieldLabel: {
-    color: Palette.plum,
+    color: Palette.ocean,
   },
   ageOptions: {
     flexDirection: 'row',
@@ -134,11 +147,11 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.white,
   },
   ageOptionSelected: {
-    borderColor: Palette.plum,
+    borderColor: Palette.teal,
     backgroundColor: Palette.sunshine,
   },
   ageText: {
-    color: Palette.plum,
+    color: Palette.ocean,
     fontSize: 16,
     fontWeight: '700',
   },

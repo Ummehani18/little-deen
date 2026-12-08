@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
     padding: 11,
   },
   selected: {
-    borderColor: Palette.garden,
+    borderColor: Palette.teal,
   },
   selectArea: {
     flex: 1,
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   name: {
-    color: Palette.plum,
+    color: Palette.ocean,
     fontSize: 17,
     fontWeight: '800',
   },
@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
     color: Palette.muted,
   },
   arrow: {
-    color: Palette.garden,
+    color: Palette.teal,
     fontSize: 27,
     fontWeight: '700',
   },
@@ -101,10 +101,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 14,
-    backgroundColor: '#F3EEFA',
+    backgroundColor: Palette.peach,
   },
   editText: {
-    color: Palette.plum,
+    color: Palette.ocean,
   },
   pressed: {
     opacity: 0.75,

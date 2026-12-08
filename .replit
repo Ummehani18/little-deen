@@ -1,4 +1,4 @@
-modules = ["nodejs-22", "web"]
+modules = ["nodejs-22", "web", "python-base-3.13"]
 
 [nix]
 channel = "stable-25_05"
@@ -27,7 +27,7 @@ outputType = "webview"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "BROWSER=none npx expo start --go --tunnel ngrok --web --port 5000"
+args = "BROWSER=none npx expo start --dev-client --tunnel ngrok --web --port 5000"
 waitForPort = 5000
 
 [[ports]]

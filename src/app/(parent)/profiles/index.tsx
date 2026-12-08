@@ -15,6 +15,9 @@ export default function ProfilesScreen() {
   const { journey, selectProfile, signOut } = useJourney();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const isDemoSession = journey.session?.mode === 'demo';
+  const googleEmail =
+    journey.session?.mode === 'google' ? journey.session.email : undefined;
 
   async function handleSelect(id: string) {
     setBusyId(id);
@@ -34,7 +37,9 @@ export default function ProfilesScreen() {
       await signOut();
       router.replace('/' as Href);
     } catch (signOutError) {
-      setError(signOutError instanceof Error ? signOutError.message : 'Could not end demo mode.');
+      setError(
+        signOutError instanceof Error ? signOutError.message : 'Could not end the parent session.',
+      );
     }
   }
 
@@ -44,7 +49,9 @@ export default function ProfilesScreen() {
         <View style={styles.content}>
           <View style={styles.sessionBadge}>
             <ThemedText type="smallBold" style={styles.sessionText}>
-              Demo parent mode · saved on this device
+              {isDemoSession
+                ? 'Demo parent mode · saved on this device'
+                : `Google parent account${googleEmail ? ` · ${googleEmail}` : ''}`}
             </ThemedText>
           </View>
           <SectionHeader
@@ -93,10 +100,12 @@ export default function ProfilesScreen() {
           </PrimaryButton>
 
           <SecondaryButton onPress={() => void handleSignOut()}>
-            End demo parent session
+            {isDemoSession ? 'End demo parent session' : 'Sign out of parent account'}
           </SecondaryButton>
           <ThemedText type="small" style={styles.privacyNote}>
-            Demo profiles are stored locally. They are not a real account and are not backed up.
+            {isDemoSession
+              ? 'Demo profiles are stored locally. They are not a real account and are not backed up.'
+              : 'Google sign-in is on this device only. Profiles are not synced or backed up.'}
           </ThemedText>
         </View>
       </ScrollView>
@@ -121,11 +130,13 @@ const styles = StyleSheet.create({
     minHeight: 36,
     justifyContent: 'center',
     paddingHorizontal: 12,
-    borderRadius: 14,
-    backgroundColor: '#E8F4E9',
+    borderRadius: 16,
+    backgroundColor: Palette.mint,
+    borderWidth: 1,
+    borderColor: '#CBDFB6',
   },
   sessionText: {
-    color: '#3E7558',
+    color: Palette.teal,
     fontSize: 11,
   },
   profileList: {
@@ -147,7 +158,7 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.white,
   },
   emptyTitle: {
-    color: Palette.plum,
+    color: Palette.ocean,
     fontSize: 17,
     fontWeight: '800',
   },

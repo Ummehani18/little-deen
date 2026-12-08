@@ -4,6 +4,8 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/noto-naskh-arabic": "^0.4.5",
+    "@expo-google-fonts/nunito": "^0.4.2",
+    "@expo-google-fonts/quicksand": "^0.4.1",
     "@expo/ui": "~58.1.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@supabase/supabase-js": "^2.120.0",
@@ -47,10 +49,10 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
-    "start": "expo start",
+    "start": "expo start --dev-client",
     "reset-project": "node ./scripts/reset-project.js",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo start --dev-client --android",
+    "ios": "expo start --dev-client --ios",
     "web": "expo start --web",
     "test:web-smoke": "node scripts/web-smoke-test.mjs",
     "test:web-export": "node scripts/web-smoke-test.mjs --production",

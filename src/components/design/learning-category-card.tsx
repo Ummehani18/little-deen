@@ -36,8 +36,15 @@ export function LearningCategoryCard({
         { backgroundColor: color },
         pressed && styles.pressed,
       ]}>
-      <View style={styles.mark}>
-        <ThemedText style={styles.markText}>{mark}</ThemedText>
+      <View style={[styles.artScene, { backgroundColor: color }]}>
+        <View style={styles.artSun} />
+        <View style={styles.artHill} />
+        <View style={styles.artBook}>
+          <View style={styles.artSpine} />
+        </View>
+        <View style={[styles.mark, { backgroundColor: Palette.cream }]}>
+          <ThemedText style={styles.markText}>{mark}</ThemedText>
+        </View>
       </View>
       <ThemedText style={styles.title} testID={testID ? `${testID}-title` : undefined}>
         {title}
@@ -68,6 +75,60 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     padding: 16,
     gap: 6,
+    overflow: 'hidden',
+    backgroundColor: Palette.white,
+    padding: 12,
+    shadowColor: Palette.ocean,
+    shadowOpacity: 0.07,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 2,
+  },
+  artScene: {
+    height: 82,
+    marginHorizontal: -12,
+    marginTop: -12,
+    marginBottom: 5,
+    overflow: 'hidden',
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+  },
+  artSun: {
+    position: 'absolute',
+    top: 10,
+    right: 17,
+    width: 27,
+    height: 27,
+    borderRadius: 14,
+    backgroundColor: Palette.sunshine,
+  },
+  artHill: {
+    position: 'absolute',
+    left: -12,
+    right: -12,
+    bottom: -30,
+    height: 58,
+    borderRadius: 36,
+    backgroundColor: Palette.garden,
+  },
+  artBook: {
+    position: 'absolute',
+    left: '42%',
+    bottom: 12,
+    width: 42,
+    height: 28,
+    borderRadius: 5,
+    backgroundColor: Palette.cream,
+    borderBottomWidth: 3,
+    borderColor: Palette.peach,
+  },
+  artSpine: {
+    position: 'absolute',
+    left: '50%',
+    top: 1,
+    height: 22,
+    width: 1,
+    backgroundColor: Palette.coral,
   },
   mark: {
     width: 36,
@@ -79,17 +140,17 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   markText: {
-    color: Palette.plum,
+    color: Palette.ocean,
     fontSize: 17,
     fontWeight: '800',
   },
   title: {
-    color: Palette.plum,
+    color: Palette.ocean,
     fontSize: 16,
     fontWeight: '800',
   },
   description: {
-    color: Palette.plum,
+    color: Palette.ocean,
     opacity: 0.8,
     fontSize: 12,
     lineHeight: 17,

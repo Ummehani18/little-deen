@@ -8,9 +8,20 @@ export type DemoParentSession = {
   startedAt: string;
 };
 
+export type GoogleParentSession = {
+  mode: 'google';
+  /** Stable Google subject identifier. This app uses it only for local storage namespacing. */
+  parentId: string;
+  email?: string;
+  displayName?: string;
+  startedAt: string;
+};
+
+export type ParentSession = DemoParentSession | GoogleParentSession;
+
 export type ChildProfile = {
   id: string;
-  parentId: DemoParentSession['parentId'];
+  parentId: string;
   displayName: string;
   age: number;
   avatarId: AvatarId;
@@ -22,7 +33,7 @@ export type ProfileInput = Pick<ChildProfile, 'displayName' | 'age' | 'avatarId'
 
 export type JourneySnapshot = {
   schemaVersion: typeof JOURNEY_SCHEMA_VERSION;
-  session: DemoParentSession | null;
+  session: ParentSession | null;
   profiles: ChildProfile[];
   selectedProfileId: string | null;
 };

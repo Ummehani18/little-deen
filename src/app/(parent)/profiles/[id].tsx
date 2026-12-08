@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 16,
-    backgroundColor: '#FFF0EF',
+    backgroundColor: Palette.pink,
   },
   deleteText: {
     color: '#9D3E40',
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     padding: 22,
   },
   modalTitle: {
-    color: Palette.plum,
+    color: Palette.ocean,
     fontSize: 21,
     lineHeight: 27,
     fontWeight: '800',

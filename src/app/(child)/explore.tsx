@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { DecorativeBackground } from '@/components/design/decorative-background';
 import { LearningCategoryCard } from '@/components/design/learning-category-card';
@@ -10,15 +10,34 @@ import { LearningCategories } from '@/constants/learning-categories';
 import { Palette } from '@/constants/theme';
 
 export default function ChildExploreScreen() {
+  const { width } = useWindowDimensions();
   return (
     <DecorativeBackground>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}>
         <View style={styles.page}>
           <SectionHeader
             eyebrow="LITTLE DEEN"
             title="A garden of discoveries"
             description="Explore the places Little Deen is preparing for your family."
           />
+          <View style={[styles.featureCard, width >= 600 && styles.featureCardWide]}>
+            <Image
+              source={require('../../assets/images/story-garden-wide.jpg')}
+              resizeMode="cover"
+              accessibilityLabel="A treehouse, open book, butterflies and flowers in a garden"
+              style={styles.featureImage}
+            />
+            <View style={styles.featureLabel}>
+              <ThemedText style={styles.featureKicker}>A GOOD PLACE TO START</ThemedText>
+              <ThemedText style={styles.featureTitle}>Stories that stay in the heart.</ThemedText>
+              <ThemedText type="small" style={styles.featureBody}>
+                A little garden of stories about kindness, courage and caring.
+              </ThemedText>
+            </View>
+          </View>
           <ThemedText type="small" style={styles.note}>
             These are planned learning areas, not activities you can open yet.
           </ThemedText>
@@ -55,8 +74,8 @@ export default function ChildExploreScreen() {
             </Collapsible>
             <Collapsible title="Progress is not being tracked yet">
               <ThemedText type="small">
-                Little Deen will only show progress after real activities are available. This demo
-                does not invent or store learning results.
+                Little Deen will only show progress after real activities are available. No
+                learning results are currently recorded.
               </ThemedText>
             </Collapsible>
           </View>
@@ -82,6 +101,50 @@ const styles = StyleSheet.create({
   note: {
     color: Palette.muted,
     fontSize: 12,
+    lineHeight: 18,
+  },
+  featureCard: {
+    minHeight: 220,
+    overflow: 'hidden',
+    borderRadius: 30,
+    backgroundColor: Palette.mint,
+    justifyContent: 'flex-end',
+    shadowColor: Palette.ocean,
+    shadowOpacity: 0.12,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 7 },
+    elevation: 3,
+  },
+  featureCardWide: {
+    minHeight: 290,
+  },
+  featureImage: {
+    ...StyleSheet.absoluteFillObject,
+    width: '100%',
+    height: '100%',
+  },
+  featureLabel: {
+    gap: 5,
+    maxWidth: '76%',
+    padding: 16,
+    margin: 12,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255,247,232,0.94)',
+  },
+  featureKicker: {
+    color: Palette.teal,
+    fontSize: 10,
+    letterSpacing: 1,
+    fontWeight: '800',
+  },
+  featureTitle: {
+    color: Palette.ocean,
+    fontSize: 21,
+    lineHeight: 27,
+    fontWeight: '800',
+  },
+  featureBody: {
+    color: Palette.teal,
     lineHeight: 18,
   },
   categoryGrid: {

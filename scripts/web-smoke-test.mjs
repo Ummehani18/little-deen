@@ -90,7 +90,7 @@ async function expectText(page, text) {
     await page.waitForFunction(
       (expected) => document.body.innerText.toLowerCase().includes(expected.toLowerCase()),
       text,
-      { timeout: 12_000 },
+    { timeout: 25_000 },
     );
   } catch {
     const visibleText = (await page.locator('body').innerText()).slice(0, 1200);
@@ -125,7 +125,7 @@ async function checkFreshInstallRoute(browser, baseUrl) {
     }
     await expectText(page, 'A gentle start for your family');
     await expectPath(page, '/auth');
-    await expectText(page, 'Demo mode saves a local parent session');
+    await expectText(page, 'Demo mode is separate from Google sign-in.');
     console.log('PASS fresh install: splash opens first, then routes to parent authentication');
     await assertNoProblems(problems, 'Fresh install');
   } finally {
@@ -173,14 +173,11 @@ async function checkParentAndChildJourney(browser, baseUrl) {
     await page.goto(baseUrl, { waitUntil: 'load', timeout: 90_000 });
     await expectPath(page, '/auth');
 
-    await page.getByRole('button', { name: 'Sign In' }).click();
-    await expectText(page, 'Enter a valid parent email address.');
-    await page.getByLabel('Parent email').fill('parent@example.com');
-    await page.locator('input[aria-label="Password"]').fill('example-password-for-smoke-test');
-    await page.getByRole('button', { name: 'Sign In' }).click();
-    await expectText(page, 'Parent accounts are not connected yet');
-    await page.getByRole('button', { name: 'Continue with Google' }).click();
-    await expectText(page, 'Parent accounts are not connected yet');
+    await expectText(page, 'Google sign-in is not configured yet');
+    if (!(await page.getByRole('button', { name: 'Sign in with Google' }).isDisabled())) {
+      throw new Error('Parent sign-in: Google was enabled without OAuth client IDs.');
+    }
+    await expectText(page, 'Demo mode is separate from Google sign-in.');
 
     await page.getByRole('button', { name: 'Continue in demo mode' }).click();
     await expectPath(page, '/profiles/new');

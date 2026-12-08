@@ -55,14 +55,14 @@ const styles = StyleSheet.create({
   button: {
     minHeight: 52,
     borderRadius: 18,
-    backgroundColor: Palette.sunshine,
+    backgroundColor: Palette.teal,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 22,
     paddingVertical: 12,
   },
   label: {
-    color: Palette.plum,
+    color: Palette.cream,
     fontSize: 16,
     fontWeight: '800',
     textAlign: 'center',

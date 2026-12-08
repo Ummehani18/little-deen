@@ -43,4 +43,11 @@ export const LearningCategories = [
     color: CategoryColors.quranCorner,
     mark: 'Q',
   },
+  {
+    id: 'activities',
+    title: 'Activities',
+    description: 'Playful ways to notice, learn and grow.',
+    color: CategoryColors.activities,
+    mark: 'A',
+  },
 ] as const;

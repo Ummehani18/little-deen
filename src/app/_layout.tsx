@@ -1,4 +1,10 @@
 import { NotoNaskhArabic_400Regular } from '@expo-google-fonts/noto-naskh-arabic/400Regular';
+import {
+  Nunito_400Regular,
+  Nunito_700Bold,
+  Nunito_800ExtraBold,
+} from '@expo-google-fonts/nunito';
+import { Quicksand_600SemiBold } from '@expo-google-fonts/quicksand';
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -10,7 +16,13 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({ NotoNaskhArabic_400Regular });
+  const [fontsLoaded, fontError] = useFonts({
+    NotoNaskhArabic_400Regular,
+    Nunito_400Regular,
+    Nunito_700Bold,
+    Nunito_800ExtraBold,
+    Quicksand_600SemiBold,
+  });
 
   useEffect(() => {
     if (fontsLoaded || fontError) {
@@ -43,7 +55,7 @@ function RootNavigator() {
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#FFF8E9' } }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#FFF7E8' } }}>
         <Stack.Screen name="index" />
         <Stack.Protected guard={status === 'ready' && !journey.session}>
           <Stack.Screen name="(auth)" />

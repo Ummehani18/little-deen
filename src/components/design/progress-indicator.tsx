@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
   container: {
     gap: 12,
     borderRadius: 22,
-    backgroundColor: Palette.white,
+    backgroundColor: Palette.mint,
     padding: 18,
   },
   copy: {
@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     height: 10,
     overflow: 'hidden',
     borderRadius: 5,
-    backgroundColor: '#EFE8F8',
+    backgroundColor: '#C9DDB6',
   },
   fill: {
     height: '100%',

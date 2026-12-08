@@ -1,21 +1,22 @@
 # Running Little Deen on Replit
 
-This repository contains the Expo/React Native application. To start the Expo
-development server with the Replit web preview and a tunnel for Expo Go, run:
+This repository contains the Expo/React Native application. Start the Expo
+development server with the Replit web preview and a tunnel for the custom
+development build:
 
 ```bash
 npm ci
-BROWSER=none npx expo start --go --tunnel ngrok --web --port 5000
+BROWSER=none npx expo start --dev-client --tunnel ngrok --web --port 5000
 ```
 
-The Replit web preview uses port 5000. The Expo Go QR code and tunnel URL appear
-in the workflow output. Keep the workflow running while connecting a phone, and
-scan the QR code from Expo Go on Android. The tunnel uses `@expo/ngrok` and
-requires an internet connection.
+The Replit web preview uses port 5000. The development-build QR code and tunnel
+URL appear in the workflow output. Install an EAS development build on Android
+before scanning its QR code. Expo Go cannot load the native Google sign-in
+module. The tunnel uses `@expo/ngrok` and requires an internet connection.
 
 The same Expo project can also be launched for a specific native platform with
-`npm run android` or `npm run ios` when the required device or simulator is
-available.
+`npm run android` or `npm run ios` when the matching development build and
+device or simulator are available.
 
 ## Web route smoke test
 

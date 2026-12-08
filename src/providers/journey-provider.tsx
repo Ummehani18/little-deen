@@ -1,11 +1,19 @@
 import type { PropsWithChildren } from 'react';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
-import { readJourney, writeJourney } from '@/services/journey-storage';
+import { authService, type GoogleParentIdentity } from '@/services/auth-service';
+import {
+  clearDemoSession,
+  DEMO_JOURNEY_OWNER,
+  readJourneyFor,
+  type JourneyStorageOwner,
+  writeJourneyFor,
+} from '@/services/journey-storage';
 import {
   createEmptyJourney,
   type ChildProfile,
   type JourneySnapshot,
+  type ParentSession,
   type ProfileInput,
 } from '@/types/journey';
 
@@ -17,7 +25,8 @@ type JourneyContextValue = {
   status: JourneyStatus;
   error: string | null;
   restore: () => Promise<void>;
-  beginDemoSession: () => Promise<void>;
+  beginDemoSession: () => Promise<JourneySnapshot>;
+  beginGoogleSession: (identity: GoogleParentIdentity) => Promise<JourneySnapshot>;
   signOut: () => Promise<void>;
   addProfile: (input: ProfileInput) => Promise<ChildProfile>;
   updateProfile: (id: string, input: ProfileInput) => Promise<void>;
@@ -41,16 +50,43 @@ function validateProfileInput(input: ProfileInput): ProfileInput {
   return { ...input, displayName };
 }
 
+function ownerForSession(session: ParentSession): JourneyStorageOwner {
+  if (session.mode === 'demo') return DEMO_JOURNEY_OWNER;
+  return { mode: 'google', parentId: session.parentId };
+}
+
 export function JourneyProvider({ children }: PropsWithChildren) {
   const [journey, setJourney] = useState(createEmptyJourney);
   const [status, setStatus] = useState<JourneyStatus>('loading');
   const [error, setError] = useState<string | null>(null);
   const journeyRef = useRef(journey);
+  const storageOwnerRef = useRef<JourneyStorageOwner | null>(null);
   const writeQueue = useRef<Promise<void>>(Promise.resolve());
 
   const restore = useCallback(async () => {
     try {
-      const savedJourney = await readJourney();
+      const googleIdentity = await authService.restoreGoogleSession();
+      let owner: JourneyStorageOwner;
+      let savedJourney: JourneySnapshot;
+
+      if (googleIdentity) {
+        owner = { mode: 'google', parentId: googleIdentity.parentId };
+        await clearDemoSession();
+        const storedJourney = await readJourneyFor(owner);
+        const storedSession =
+          storedJourney.session?.mode === 'google' ? storedJourney.session : null;
+        const session: ParentSession = {
+          mode: 'google',
+          ...googleIdentity,
+          startedAt: storedSession?.startedAt ?? new Date().toISOString(),
+        };
+        savedJourney = { ...storedJourney, session };
+      } else {
+        owner = DEMO_JOURNEY_OWNER;
+        savedJourney = await readJourneyFor(owner);
+      }
+
+      storageOwnerRef.current = owner;
       journeyRef.current = savedJourney;
       setJourney(savedJourney);
       setError(null);
@@ -66,65 +102,110 @@ export function JourneyProvider({ children }: PropsWithChildren) {
   }, []);
 
   useEffect(() => {
-    let mounted = true;
-    void readJourney()
-      .then((savedJourney) => {
-        if (!mounted) return;
-        journeyRef.current = savedJourney;
-        setJourney(savedJourney);
-        setError(null);
-        setStatus('ready');
-      })
-      .catch((restoreError: unknown) => {
-        if (!mounted) return;
-        setError(
-          restoreError instanceof Error
-            ? restoreError.message
-            : 'Little Deen could not restore saved data.',
-        );
-        setStatus('error');
-      });
-    return () => {
-      mounted = false;
-    };
-  }, []);
+    const restoreTimer = setTimeout(() => {
+      void restore();
+    }, 0);
+    return () => clearTimeout(restoreTimer);
+  }, [restore]);
 
-  const commit = useCallback((updater: JourneyUpdater): Promise<JourneySnapshot> => {
-    const operation = writeQueue.current.then(async () => {
-      const nextJourney = updater(journeyRef.current);
-      await writeJourney(nextJourney);
-      journeyRef.current = nextJourney;
-      setJourney(nextJourney);
-      setError(null);
-      return nextJourney;
-    });
-    writeQueue.current = operation.then(
-      () => undefined,
-      () => undefined,
-    );
-    return operation.catch((writeError: unknown) => {
-      setError(writeError instanceof Error ? writeError.message : 'This change could not be saved.');
-      throw writeError;
-    });
-  }, []);
+  const commit = useCallback(
+    (
+      updater: JourneyUpdater,
+      ownerOverride?: JourneyStorageOwner,
+    ): Promise<JourneySnapshot> => {
+      const operation = writeQueue.current.then(async () => {
+        const nextJourney = updater(journeyRef.current);
+        const owner =
+          ownerOverride ??
+          storageOwnerRef.current ??
+          (nextJourney.session
+            ? ownerForSession(nextJourney.session)
+            : null);
+        if (!owner) throw new Error('Start a parent session before saving family profiles.');
+        await writeJourneyFor(owner, nextJourney);
+        storageOwnerRef.current = owner;
+        journeyRef.current = nextJourney;
+        setJourney(nextJourney);
+        setError(null);
+        return nextJourney;
+      });
+      writeQueue.current = operation.then(
+        () => undefined,
+        () => undefined,
+      );
+      return operation.catch((writeError: unknown) => {
+        setError(
+          writeError instanceof Error ? writeError.message : 'This change could not be saved.',
+        );
+        throw writeError;
+      });
+    },
+    [],
+  );
 
   const beginDemoSession = useCallback(async () => {
-    await commit((current) => ({
-      ...current,
-      session: {
-        mode: 'demo',
-        parentId: 'local-demo-parent',
-        startedAt: new Date().toISOString(),
-      },
-    }));
+    const demoJourney =
+      storageOwnerRef.current?.mode === 'demo'
+        ? journeyRef.current
+        : await readJourneyFor(DEMO_JOURNEY_OWNER);
+    return commit(
+      () => ({
+        ...demoJourney,
+        session: {
+          mode: 'demo',
+          parentId: 'local-demo-parent',
+          startedAt: new Date().toISOString(),
+        },
+      }),
+      DEMO_JOURNEY_OWNER,
+    );
   }, [commit]);
 
+  const beginGoogleSession = useCallback(
+    async (identity: GoogleParentIdentity) => {
+      const owner: JourneyStorageOwner = { mode: 'google', parentId: identity.parentId };
+      const googleJourney =
+        storageOwnerRef.current?.mode === 'google' &&
+        storageOwnerRef.current.parentId === identity.parentId
+          ? journeyRef.current
+          : await readJourneyFor(owner);
+      const storedSession =
+        googleJourney.session?.mode === 'google' ? googleJourney.session : null;
+      const session: ParentSession = {
+        mode: 'google',
+        ...identity,
+        startedAt: storedSession?.startedAt ?? new Date().toISOString(),
+      };
+      const signedInJourney = await commit(() => ({ ...googleJourney, session }), owner);
+      await clearDemoSession();
+      return signedInJourney;
+    },
+    [commit],
+  );
+
   const signOut = useCallback(async () => {
-    await commit((current) => ({
-      ...current,
-      session: null,
-      selectedProfileId: null,
-    }));
+    const owner = storageOwnerRef.current;
+    if (!owner) return;
+
+    const wasGoogleSession = owner.mode === 'google';
+    if (wasGoogleSession) authService.signOutGoogle();
+
+    await commit(
+      (current) => ({
+        ...current,
+        session: null,
+        selectedProfileId: null,
+      }),
+      owner,
+    );
+
+    if (wasGoogleSession) {
+      await clearDemoSession();
+      const signedOutDemoJourney = await readJourneyFor(DEMO_JOURNEY_OWNER);
+      storageOwnerRef.current = DEMO_JOURNEY_OWNER;
+      journeyRef.current = signedOutDemoJourney;
+      setJourney(signedOutDemoJourney);
+    }
   }, [commit]);
 
   const addProfile = useCallback(
@@ -208,6 +289,7 @@ export function JourneyProvider({ children }: PropsWithChildren) {
       error,
       restore,
       beginDemoSession,
+      beginGoogleSession,
       signOut,
       addProfile,
       updateProfile,
@@ -220,6 +302,7 @@ export function JourneyProvider({ children }: PropsWithChildren) {
       error,
       restore,
       beginDemoSession,
+      beginGoogleSession,
       signOut,
       addProfile,
       updateProfile,

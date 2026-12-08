@@ -8,6 +8,7 @@ import { getSelectedProfile } from '@/types/journey';
 export default function EntryScreen() {
   const { journey, status, error, restore } = useJourney();
   const [retrying, setRetrying] = useState(false);
+  const [splashMinimumElapsed, setSplashMinimumElapsed] = useState(false);
   const destination = useMemo(() => {
     if (!journey.session) return '/auth';
     if (journey.profiles.length === 0) return '/profiles/new';
@@ -16,10 +17,15 @@ export default function EntryScreen() {
   }, [journey]);
 
   useEffect(() => {
-    if (status === 'ready') {
+    const timer = setTimeout(() => setSplashMinimumElapsed(true), 3500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (status === 'ready' && splashMinimumElapsed) {
       router.replace(destination as Href);
     }
-  }, [destination, status]);
+  }, [destination, splashMinimumElapsed, status]);
 
   async function handleRetry() {
     setRetrying(true);

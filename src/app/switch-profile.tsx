@@ -16,6 +16,7 @@ export default function ChildProfileSwitcher() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const currentProfile = getSelectedProfile(journey);
+  const isDemoSession = journey.session?.mode === 'demo';
 
   async function handleSelect(id: string) {
     setError('');
@@ -31,7 +32,7 @@ export default function ChildProfileSwitcher() {
     }
   }
 
-  async function handleEndDemo() {
+  async function handleSignOut() {
     setBusy(true);
     setError('');
     try {
@@ -41,7 +42,7 @@ export default function ChildProfileSwitcher() {
       setError(
         signOutError instanceof Error
           ? signOutError.message
-          : 'The local demo session could not be ended.',
+          : 'The parent session could not be ended.',
       );
       setBusy(false);
     }
@@ -94,10 +95,12 @@ export default function ChildProfileSwitcher() {
             </ThemedText>
           ) : null}
           <ThemedText type="small" style={styles.demoNote}>
-            This is local demo mode. It cannot verify that a parent is using the device.
+            {isDemoSession
+              ? 'This is local demo mode. It cannot verify that a parent is using the device.'
+              : 'Family profiles stay on this device and are not synced to another device.'}
           </ThemedText>
-          <SecondaryButton disabled={busy} onPress={() => void handleEndDemo()}>
-            End demo child session
+          <SecondaryButton disabled={busy} onPress={() => void handleSignOut()}>
+            {isDemoSession ? 'End demo child session' : 'Sign out of parent account'}
           </SecondaryButton>
         </View>
       </ScrollView>
@@ -132,13 +135,13 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   profileCardSelected: {
-    borderColor: Palette.garden,
+    borderColor: Palette.teal,
   },
   profileCopy: {
     flex: 1,
   },
   profileName: {
-    color: Palette.plum,
+    color: Palette.ocean,
     fontSize: 17,
     fontWeight: '800',
   },
@@ -146,7 +149,7 @@ const styles = StyleSheet.create({
     color: Palette.muted,
   },
   profileStatus: {
-    color: Palette.garden,
+    color: Palette.teal,
     fontSize: 12,
   },
   error: {

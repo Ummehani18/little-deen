@@ -9,7 +9,7 @@ import {
 import type { ComponentRef, Ref } from 'react';
 import { Pressable, View, StyleSheet, useWindowDimensions } from 'react-native';
 
-import { BrandColors, MaxContentWidth, Spacing } from '@/constants/theme';
+import { BrandColors, MaxContentWidth, Palette, Spacing } from '@/constants/theme';
 
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
@@ -42,7 +42,10 @@ export function TabButton({ children, isFocused, ref, ...props }: TabTriggerSlot
       <ThemedView
         type={isFocused ? 'backgroundSelected' : 'backgroundElement'}
         style={styles.tabButtonView}>
-        <ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'}>
+        <ThemedText
+          type="smallBold"
+          style={{ color: isFocused ? Palette.ocean : Palette.muted }}
+          themeColor={isFocused ? 'text' : 'textSecondary'}>
           {children}
         </ThemedText>
       </ThemedView>
@@ -89,7 +92,7 @@ const styles = StyleSheet.create({
     width: '100%',
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.five,
-    borderRadius: Spacing.five,
+    borderRadius: 28,
     flexDirection: 'row',
     alignItems: 'center',
     flexGrow: 1,
@@ -98,6 +101,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: BrandColors.border,
     backgroundColor: BrandColors.paper,
+    shadowColor: Palette.ocean,
+    shadowOpacity: 0.14,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 5,
   },
   compactTabList: {
     paddingHorizontal: 10,

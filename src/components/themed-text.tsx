@@ -19,7 +19,22 @@ export type ThemedTextProps = TextProps & {
 
 export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
   const theme = useTheme();
-  const fontFamily = type === 'arabic' ? Fonts.arabic : type === 'code' ? Fonts.mono : Fonts.sans;
+  const customStyle = StyleSheet.flatten(style);
+  const fontWeight = customStyle?.fontWeight;
+  const boldWeight = fontWeight === 'bold' || Number(fontWeight) >= 700;
+  const heavyWeight = fontWeight === '900' || Number(fontWeight) >= 800;
+  const fontFamily =
+    type === 'arabic'
+      ? Fonts.arabic
+      : type === 'code'
+        ? Fonts.mono
+        : type === 'small' || type === 'smallBold'
+          ? Fonts.rounded
+          : heavyWeight
+            ? Fonts.extraBold
+            : boldWeight
+              ? Fonts.bold
+              : Fonts.sans;
 
   return (
     <Text

@@ -11,6 +11,7 @@ import { useJourney } from '@/providers/journey-provider';
 
 export default function NewProfileScreen() {
   const { addProfile, journey } = useJourney();
+  const isDemoSession = journey.session?.mode === 'demo';
 
   async function handleSave(input: Parameters<typeof addProfile>[0]) {
     await addProfile(input);
@@ -30,7 +31,9 @@ export default function NewProfileScreen() {
             description="Use a display name, age, and decorative avatar. No email or phone number is needed."
           />
           <ThemedText type="small" style={styles.demoNote}>
-            This profile is stored locally in demo parent mode.
+            {isDemoSession
+              ? 'This profile is stored locally in demo parent mode.'
+              : 'This profile is stored on this device under the signed-in Google parent account.'}
           </ThemedText>
           <ProfileEditor saveLabel="Save child profile" onSave={handleSave} />
         </View>

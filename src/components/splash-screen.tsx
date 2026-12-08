@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { DecorativeBackground } from '@/components/design/decorative-background';
@@ -25,38 +25,20 @@ export function LittleDeenSplash({ error, onRetry, retrying = false }: LittleDee
             <View style={styles.logoStar} />
           </View>
           <ThemedText style={styles.brandName}>Little Deen</ThemedText>
-          <ThemedText style={styles.tagline}>Turning Screen Time into Deen Time</ThemedText>
+          <ThemedText style={styles.tagline}>Growing with Goodness</ThemedText>
 
           <View
             accessible
             accessibilityLabel="A moonlit garden with a mosque dome, lanterns, and growing plants"
             style={styles.illustration}>
-            <View style={styles.skyMoon} />
-            <View style={styles.starOne} />
-            <View style={styles.starTwo} />
-            <View style={styles.minaretLeft}>
-              <View style={styles.minaretCap} />
-            </View>
-            <View style={styles.minaretRight}>
-              <View style={styles.minaretCap} />
-            </View>
-            <View style={styles.mosque}>
-              <View style={styles.dome} />
-              <View style={styles.mosqueDoor} />
-            </View>
-            <View style={styles.gardenHillBack} />
-            <View style={styles.gardenHillFront} />
-            <View style={styles.gardenPlantLeft}>
-              <View style={styles.leaf} />
-              <View style={[styles.leaf, styles.leafRight]} />
-            </View>
-            <View style={styles.gardenPlantRight}>
-              <View style={styles.leaf} />
-              <View style={[styles.leaf, styles.leafRight]} />
-            </View>
-            <View style={styles.lantern}>
-              <View style={styles.lanternLight} />
-            </View>
+            <Image
+              source={require('../assets/images/storybook-garden-wide.jpg')}
+              resizeMode="stretch"
+              style={styles.illustrationImage}
+              accessibilityLabel="A child reading in a moonlit garden"
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+            />
           </View>
 
           {error ? (
@@ -99,7 +81,7 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 25,
-    backgroundColor: Palette.plum,
+    backgroundColor: Palette.ocean,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 5,
@@ -117,7 +99,7 @@ const styles = StyleSheet.create({
     width: 29,
     height: 29,
     borderRadius: 15,
-    backgroundColor: Palette.plum,
+    backgroundColor: Palette.ocean,
   },
   logoStar: {
     position: 'absolute',
@@ -129,13 +111,13 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.white,
   },
   brandName: {
-    color: Palette.plum,
+    color: Palette.ocean,
     fontSize: 34,
     lineHeight: 42,
     fontWeight: '900',
   },
   tagline: {
-    color: Palette.plum,
+    color: Palette.ocean,
     fontSize: 15,
     textAlign: 'center',
   },
@@ -144,9 +126,13 @@ const styles = StyleSheet.create({
     height: 220,
     overflow: 'hidden',
     borderRadius: 30,
-    backgroundColor: '#E5F4F4',
+    backgroundColor: Palette.sky,
     marginTop: 12,
     marginBottom: 8,
+  },
+  illustrationImage: {
+    width: '100%',
+    height: '100%',
   },
   skyMoon: {
     position: 'absolute',

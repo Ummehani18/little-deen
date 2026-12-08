@@ -8,9 +8,11 @@
     "scheme": "littledeen",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.littledeen",
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.littledeen",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -32,7 +34,7 @@
         }
       ],
       "expo-asset",
-      "react-native-nitro-auth"
+      "expo-dev-client"
     ],
     "experiments": {
       "typedRoutes": true,
