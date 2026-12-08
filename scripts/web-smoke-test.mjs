@@ -9,6 +9,13 @@ const routes = [
   { path: '/', content: ['little deen', 'Story Garden'] },
   { path: '/explore', content: ['Explore', 'Expo documentation'] },
 ];
+const exploreSections = [
+  { title: 'File-based routing', content: 'This app has two screens:' },
+  { title: 'Android, iOS, and web support', content: 'You can open this project on Android, iOS, and the web.' },
+  { title: 'Images', content: 'For static images, you can use the' },
+  { title: 'Light and dark mode components', content: 'This template has light and dark mode support.' },
+  { title: 'Animations', content: 'This template includes an example of an animated component.' },
+];
 
 const systemChromiumPaths = ['/repl/tools/bin/chromium', '/usr/bin/chromium'];
 const executablePath =
@@ -120,6 +127,31 @@ async function checkRoute(browser, baseUrl, route) {
     for (const expectedText of route.content) {
       if (!bodyText.includes(expectedText.toLowerCase())) {
         problems.push(`${route.path}: hydrated page is missing "${expectedText}"`);
+      }
+    }
+
+    if (route.path === '/explore') {
+      // Expo renders server HTML before the web app is hydrated and interactive.
+      await delay(1_000);
+
+      for (const section of exploreSections) {
+        const heading = page.getByText(section.title, { exact: true });
+        const content = page.getByText(section.content, { exact: false });
+
+        await heading.waitFor({ state: 'visible' });
+        if (await content.count() !== 0) {
+          throw new Error(`/explore: "${section.title}" content should start hidden`);
+        }
+
+        await heading.click();
+        await content.waitFor({ state: 'visible' });
+
+        await heading.click();
+        await content.waitFor({ state: 'detached' });
+      }
+
+      if (problems.length > 0) {
+        throw new Error(`/explore failed during section interactions:\n- ${problems.join('\n- ')}`);
       }
     }
 
