@@ -73,7 +73,6 @@ const styles = StyleSheet.create({
     flexBasis: 150,
     minHeight: 158,
     borderRadius: 22,
-    padding: 16,
     gap: 6,
     overflow: 'hidden',
     backgroundColor: Palette.white,

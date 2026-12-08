@@ -94,12 +94,14 @@ export function ChildHome({ profile }: ChildHomeProps) {
             </View>
 
             <View style={styles.welcomeCard} testID="home-hero">
-              <View style={styles.welcomeCopy}>
+              <View style={[styles.welcomeCopy, isNarrow && styles.welcomeCopyNarrow]}>
                 <View style={styles.welcomeEyebrow}>
                   <View style={styles.welcomeDot} />
                   <ThemedText style={styles.welcomeEyebrowText}>YOUR LITTLE DEEN DAY</ThemedText>
                 </View>
-                <ThemedText style={styles.welcomeTitle} testID="home-hero-title">
+                <ThemedText
+                  style={[styles.welcomeTitle, isNarrow && styles.welcomeTitleNarrow]}
+                  testID="home-hero-title">
                   Assalamu alaikum, {profile.displayName}!
                 </ThemedText>
                 <ThemedText style={styles.welcomeBody} testID="home-hero-body">
@@ -442,6 +444,13 @@ const styles = StyleSheet.create({
     fontSize: 29,
     lineHeight: 34,
     fontWeight: '900',
+  },
+  welcomeCopyNarrow: {
+    maxWidth: '72%',
+  },
+  welcomeTitleNarrow: {
+    fontSize: 23,
+    lineHeight: 29,
   },
   welcomeBody: {
     maxWidth: 230,
