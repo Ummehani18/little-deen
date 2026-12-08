@@ -7,12 +7,10 @@ import {
   TabListProps,
 } from 'expo-router/ui';
 import type { ComponentRef, Ref } from 'react';
-import { SymbolView } from 'expo-symbols';
-import { Pressable, useColorScheme, View, StyleSheet } from 'react-native';
+import { Pressable, View, StyleSheet } from 'react-native';
 
-import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
 
-import { ExternalLink } from './external-link';
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
@@ -52,28 +50,20 @@ export function TabButton({ children, isFocused, ref, ...props }: TabTriggerSlot
 }
 
 export function CustomTabList(props: TabListProps) {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
-
   return (
     <View {...props} style={styles.tabListContainer}>
       <ThemedView type="backgroundElement" style={styles.innerContainer}>
-        <ThemedText type="smallBold" style={styles.brandText}>
-          Expo Starter
-        </ThemedText>
+        <View style={styles.brandLockup}>
+          <View style={styles.brandMark}>
+            <ThemedText style={styles.brandMarkText}>L</ThemedText>
+          </View>
+          <View>
+            <ThemedText type="smallBold" style={styles.brandText}>Little Deen</ThemedText>
+            <ThemedText style={styles.brandCaption}>GROWING WITH GOODNESS</ThemedText>
+          </View>
+        </View>
 
         {props.children}
-
-        <ExternalLink href="https://docs.expo.dev" asChild>
-          <Pressable style={styles.externalPressable}>
-            <ThemedText type="link">Docs</ThemedText>
-            <SymbolView
-              tintColor={colors.text}
-              name={{ ios: 'arrow.up.right.square', web: 'link' }}
-              size={12}
-            />
-          </Pressable>
-        </ExternalLink>
       </ThemedView>
     </View>
   );
@@ -83,6 +73,7 @@ const styles = StyleSheet.create({
   tabListContainer: {
     position: 'absolute',
     width: '100%',
+    bottom: 12,
     padding: Spacing.three,
     justifyContent: 'center',
     alignItems: 'center',
@@ -97,9 +88,39 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     gap: Spacing.two,
     maxWidth: MaxContentWidth,
+    borderWidth: 1,
+    borderColor: '#DDE5D9',
+    backgroundColor: '#F7F4E9',
   },
   brandText: {
+    color: '#193D3B',
+    lineHeight: 18,
+  },
+  brandLockup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
     marginRight: 'auto',
+  },
+  brandMark: {
+    width: 30,
+    height: 30,
+    borderRadius: 11,
+    backgroundColor: '#1E625A',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  brandMarkText: {
+    color: '#FFFEF8',
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  brandCaption: {
+    color: '#66807A',
+    fontSize: 7,
+    lineHeight: 10,
+    letterSpacing: 1,
+    fontWeight: '700',
   },
   pressed: {
     opacity: 0.7,
@@ -108,12 +129,5 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.one,
     paddingHorizontal: Spacing.three,
     borderRadius: Spacing.three,
-  },
-  externalPressable: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: Spacing.one,
-    marginLeft: Spacing.three,
   },
 });
