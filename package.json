@@ -39,6 +39,7 @@
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "^58.0.4",
+    "playwright": "^1.65.2",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -47,6 +48,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
+    "test:web-smoke": "node scripts/web-smoke-test.mjs",
     "lint": "expo lint"
   },
   "private": true

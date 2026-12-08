@@ -6,6 +6,23 @@
 
 The goal is to create a welcoming digital space where children can learn about Islam, explore Islamic stories, understand daily duas, discover the Quran, and develop good manners.
 
+## Web Route Smoke Test
+
+Run the Home and Explore server-rendering and browser-hydration checks with:
+
+```bash
+npm ci
+npx playwright install chromium
+npm run test:web-smoke
+```
+
+The smoke test starts a temporary Expo web server on an available local port,
+cold-loads `/` and `/explore` in separate browser contexts, checks their
+server-rendered HTML and hydrated content, and fails on hydration warnings,
+uncaught browser exceptions, or failed route bundles. Set
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use a locally installed Chromium
+executable instead of Playwright's downloaded browser.
+
 ## ✨ Our Vision
 
 To transform passive screen time into purposeful learning by making Islamic education accessible, engaging, and meaningful for children.
