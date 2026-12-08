@@ -9,18 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { MaxContentWidth } from '@/constants/theme';
-
-const palette = {
-  paper: '#F7F4E9',
-  ink: '#193D3B',
-  muted: '#66807A',
-  teal: '#1E625A',
-  yellow: '#F1C96B',
-  coral: '#D9785D',
-  lilac: '#E9E1F1',
-  white: '#FFFEF8',
-};
+import { BrandColors as palette, MaxContentWidth } from '@/constants/theme';
 
 const lessons = [
   {

@@ -9,7 +9,7 @@ import {
 import type { ComponentRef, Ref } from 'react';
 import { Pressable, View, StyleSheet } from 'react-native';
 
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { BrandColors, MaxContentWidth, Spacing } from '@/constants/theme';
 
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
@@ -89,11 +89,11 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     maxWidth: MaxContentWidth,
     borderWidth: 1,
-    borderColor: '#DDE5D9',
-    backgroundColor: '#F7F4E9',
+    borderColor: BrandColors.border,
+    backgroundColor: BrandColors.paper,
   },
   brandText: {
-    color: '#193D3B',
+    color: BrandColors.ink,
     lineHeight: 18,
   },
   brandLockup: {
@@ -106,17 +106,17 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 11,
-    backgroundColor: '#1E625A',
+    backgroundColor: BrandColors.teal,
     alignItems: 'center',
     justifyContent: 'center',
   },
   brandMarkText: {
-    color: '#FFFEF8',
+    color: BrandColors.white,
     fontSize: 16,
     fontWeight: '800',
   },
   brandCaption: {
-    color: '#66807A',
+    color: BrandColors.muted,
     fontSize: 7,
     lineHeight: 10,
     letterSpacing: 1,

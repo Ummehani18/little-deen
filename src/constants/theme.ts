@@ -7,13 +7,25 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
+export const BrandColors = {
+  paper: '#F7F4E9',
+  ink: '#193D3B',
+  muted: '#66807A',
+  teal: '#1E625A',
+  yellow: '#F1C96B',
+  coral: '#D9785D',
+  lilac: '#E9E1F1',
+  white: '#FFFEF8',
+  border: '#DDE5D9',
+} as const;
+
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    text: BrandColors.ink,
+    background: BrandColors.paper,
+    backgroundElement: '#F0F3E9',
+    backgroundSelected: BrandColors.border,
+    textSecondary: BrandColors.muted,
   },
   dark: {
     text: '#ffffff',
