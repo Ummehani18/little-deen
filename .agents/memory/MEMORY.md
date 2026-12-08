@@ -1,0 +1,1 @@
+- [SSR style stability](rnw-ssr-style-stability.md) — Prefer container gaps over per-item horizontal margins when React Native Web markup must hydrate consistently.

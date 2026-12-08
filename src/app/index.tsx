@@ -477,6 +477,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
+    gap: 10,
     marginBottom: 18,
   },
   sectionIntro: {
@@ -504,7 +505,6 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   todaySeal: {
-    marginLeft: 10,
     marginBottom: 3,
     borderRadius: 16,
     backgroundColor: '#F2E9D3',
@@ -774,6 +774,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 17,
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
     marginBottom: 25,
   },
   questIcon: {
@@ -783,7 +784,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#FAF2DF',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 13,
   },
   questGlyph: {
     color: '#9B7236',
@@ -819,7 +819,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#E7E9D9',
     justifyContent: 'center',
     alignItems: 'center',
-    marginLeft: 7,
   },
   questArrowGlyph: {
     color: palette.teal,
@@ -834,6 +833,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#DDEBE4',
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 12,
     overflow: 'hidden',
     marginBottom: 23,
   },
@@ -868,7 +868,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#C7DDD0',
     justifyContent: 'center',
     alignItems: 'center',
-    marginLeft: 12,
   },
   journeyBadgeGlyph: {
     color: palette.teal,
@@ -902,6 +901,7 @@ const styles = StyleSheet.create({
   parentNote: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
     paddingVertical: 15,
     paddingHorizontal: 16,
     borderWidth: 1,
@@ -916,7 +916,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#E3EADF',
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 12,
   },
   parentGlyph: {
     color: palette.teal,
@@ -942,7 +941,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 0.5,
-    marginLeft: 8,
   },
   footer: {
     alignItems: 'center',
