@@ -1,6 +1,6 @@
 import { Redirect } from 'expo-router';
 
-import { ChildHome } from '@/components/child-home';
+import { ChildHome } from '@/components/child-home-screen';
 import { useJourney } from '@/providers/journey-provider';
 import { getSelectedProfile } from '@/types/journey';
 
