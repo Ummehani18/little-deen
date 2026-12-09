@@ -39,8 +39,11 @@ jobs:
           log-accepted-android-sdk-licenses: false
 
       - name: Install Android build tools
+        # Versions match React Native 0.88 (compileSdk 37, build-tools 37.0.0,
+        # NDK 27.1). From API 37 the SDK platform package is named with a minor
+        # version ("android-37.0"); plain "android-37" does not exist.
         run: |
-          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.30.5"
+          sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.30.5"
 
       - name: Install JavaScript dependencies
         run: npm ci
