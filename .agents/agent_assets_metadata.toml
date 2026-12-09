@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "jq8BwB02l7COTSs_8cEcS"
+uri = "file://generated-artifacts/dev-build-qr.png"
+type = "image"
+title = "Little Deen dev build QR code"
+description = "Scan with the phone camera or the Scan QR code button inside the Little Deen development build. Opens https://59g9rre-hdevbuilds-5000.exp.direct."
+logical_id = "97e67934-5005-46fc-9a5a-0f72bb447c77"
+content_hash = "sha256:f963ab2a62e8b72ab5c316ada565ebaed2d29fa4074a4863492c9cf79e2db19b"
+size = 4456
+mtime_ms = 1796821026216
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:e26549e2-ea18-454a-90ae-785b8fda966a/97e67934-5005-46fc-9a5a-0f72bb447c77/62f2094e-3d5f-49cd-9dd8-347e2433f05c"
+storage_version_token = "1796821064581698"
+content_type = "image/png"

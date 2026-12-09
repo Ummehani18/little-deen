@@ -53,3 +53,4 @@ credentials.json
 .config/
 attached_assets/
 .git/
+generated-artifacts/
