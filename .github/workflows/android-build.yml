@@ -30,6 +30,13 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # The action's default ("tools platform-tools") asks for the legacy
+          # `tools` package, which Google no longer publishes, so sdkmanager
+          # exits with "Failed to find package 'tools'". Exact SDK packages
+          # are installed in the next step.
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
 
       - name: Install Android build tools
         run: |
