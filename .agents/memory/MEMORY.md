@@ -2,3 +2,4 @@
 - [EAS builds vs Replit lockfile](eas-build-lockfile.md) — rewrite package-firewall URLs in package-lock.json before eas build, or npm ci fails on EAS.
 - [Metro cache vs config env](metro-config-cache.md) — env-derived app config is cached by Metro; clear the cache after changing Google client IDs.
 - [Native auth loading](native-auth-loading.md) — lazy-load react-native-nitro-auth via the adapters; static imports crash Expo Go.
+- [Android CI SDK names](android-ci-sdk.md) — setup-android needs packages: platform-tools; API 37+ platform package is android-37.0.
