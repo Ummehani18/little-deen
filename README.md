@@ -6,30 +6,6 @@
 
 The goal is to create a welcoming digital space where children can learn about Islam, explore Islamic stories, understand daily duas, discover the Quran, and develop good manners.
 
-## Web Route Smoke Test
-
-Run the Home and Explore development-server checks with:
-
-```bash
-npm ci
-npx playwright install chromium
-npm run test:web-smoke
-```
-
-To also check the production web export, run:
-
-```bash
-npm run test:web-export
-```
-
-The production check builds with `npx expo export --platform web --output-dir dist`,
-serves that export locally, and cold-loads `/` and
-`/explore` in separate browser contexts. Both checks verify server-rendered
-HTML and hydrated content, and fail on hydration warnings, uncaught browser
-exceptions, or failed local assets. Set
-`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use a locally installed Chromium
-executable instead of Playwright's downloaded browser.
-
 ## ✨ Our Vision
 
 To transform passive screen time into purposeful learning by making Islamic education accessible, engaging, and meaningful for children.
@@ -48,14 +24,15 @@ To transform passive screen time into purposeful learning by making Islamic educ
 
 | Component | Technology |
 |---|---|
-| Mobile App | React Native, TypeScript, Expo |
-| Backend | Java 21, Spring Boot |
-| Database | PostgreSQL |
-| ORM | Spring Data JPA, Hibernate |
-| API | REST APIs |
-| State Management | Zustand |
-| Infrastructure | Docker |
-| Version Control | Git & GitHub |
+| App | Expo SDK 58, React Native 0.88, TypeScript |
+| Navigation | Expo Router (file-based routes in `src/app/`) |
+| Platforms | Android, iOS and web (React Native Web with server rendering) |
+| Parent sign-in | Google Sign-In through `react-native-nitro-auth` (native module on Android/iOS, browser OAuth on web) |
+| Local storage | `@react-native-async-storage/async-storage` |
+| Builds | EAS Build (development profile, Android APK) |
+| Tests | Playwright web smoke tests, ESLint, TypeScript |
+
+Planned but **not implemented yet**: a Java 21 / Spring Boot REST API with PostgreSQL. `@supabase/supabase-js`, `@tanstack/react-query` and `zustand` are installed but not used by the app yet.
 
 ## 🌿 Our Principles
 
@@ -68,9 +45,68 @@ To transform passive screen time into purposeful learning by making Islamic educ
 
 ## 🚧 Project Status
 
-<escape>**Early Development — Initial Setup**</escape>
+**Phase One — parent space, child profiles and the Storybook Garden interface**
 
-Little Deen is currently in its initial development stage. The project vision, core features, and technology stack are being established before implementation begins.
+### Implemented
+
+- **Storybook Garden design** across the splash, sign-in, Home and Explore screens, with a shared design system in `src/components/design/`.
+- **Parent sign-in with Google** on Android, iOS and web. Platform adapters live in `src/services/google-auth/`:
+  - Android/iOS load the native `react-native-nitro-auth` module lazily, so Expo Go shows a clear message instead of crashing.
+  - Web uses the library's browser OAuth popup, with `GOOGLE_WEB_CLIENT_ID` and the page origin as the redirect URI.
+- **Demo parent mode**, kept separate from Google sign-in. It never simulates a Google account.
+- **Child profile management**: add, edit and delete (with confirmation) profiles with a display name, age and avatar. Children switch profiles without seeing parent controls.
+- **Local persistence and route protection**: profiles are saved on the device and kept separate per Google account. Parent and child routes redirect visitors without a session to sign-in.
+- **Responsive layout** checked down to 320 px wide, plus keyboard and screen-reader support for the expandable Home and Explore cards.
+- The four Phase One learning areas appear as previews only. Learning activities are not built yet.
+
+### Known limitations
+
+- **Google Sign-In is configured but not yet verified with a real account.** The web flow reaches Google's account screen, but no complete sign-in has been tested on web or Android.
+- **Child profiles are stored locally only.** They are not cloud-synced or backed up, and they are lost if the app data is cleared.
+- **There is no production backend.** The app works without any server.
+- **The Android APK in use is an EAS development build**, which loads JavaScript from a running development server. There is no release or store build yet.
+- Expo Go cannot run Google sign-in, because it lacks the native auth module. Use the development build.
+
+## 🚀 Getting Started
+
+Requirements: Node.js 22 and npm. Install the Little Deen development build on Android to test native features.
+
+```bash
+npm ci
+npm start            # Expo dev server in development-build mode
+npm run web          # web only
+```
+
+Google sign-in reads these environment variables when the app config loads. They are OAuth client IDs, not secrets:
+
+| Variable | Used for |
+|---|---|
+| `GOOGLE_WEB_CLIENT_ID` | Web sign-in and the Android server client ID |
+| `GOOGLE_IOS_CLIENT_ID` | iOS sign-in |
+
+Without them, the sign-in screen shows a "not configured" note, and demo mode still works. Metro caches the app config, so restart with `npx expo start --clear` after changing them.
+
+### Connecting the Android development build
+
+1. Build or install the development build: `npx eas-cli@latest build --profile development --platform android`.
+2. Start the dev server. From another network, add a tunnel: `npx expo start --dev-client --tunnel`.
+3. In the Little Deen app (not Expo Go), scan the QR code from the terminal, or enter the `https://` server URL manually. The Expo Go QR code (`exp://` / `exps://`) does not work in the development build.
+
+The EAS project settings are in `app.json` and `eas.json`. Signing credentials are managed by EAS and are not stored in this repository.
+
+### Checks
+
+```bash
+npx tsc --noEmit
+npm run lint
+npx playwright install chromium   # first time only
+npm run test:web-smoke            # dev server: routing, guards, profiles, 320 px layout
+npm run test:web-export           # same checks against the production web export
+```
+
+The smoke test starts its own Expo web server with the Google client IDs blanked and a separate Metro cache. It fails on hydration warnings, uncaught browser errors or failed local assets. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use a locally installed Chromium.
+
+`replit.md` holds optional notes for running the project on Replit. It is not needed anywhere else.
 
 ## 🤝 Contributions
 

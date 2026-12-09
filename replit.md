@@ -1,5 +1,8 @@
 # Running Little Deen on Replit
 
+These notes only apply when the project runs on Replit. The app does not depend
+on Replit; see the README for general setup.
+
 This repository contains the Expo/React Native application. Start the Expo
 development server with the Replit web preview and a tunnel for the custom
 development build:
@@ -38,6 +41,5 @@ Before reviewing web preview changes, run `npm run test:web-smoke`. It starts
 its own temporary Expo web server and checks server rendering and browser
 hydration on both `/` and `/explore`. See the README for browser setup details.
 
-The README describes a Java/Spring Boot API and PostgreSQL database, but those
-services are not included in this repository yet. No backend credentials are
-currently required to run the existing Expo app.
+The Java/Spring Boot API and PostgreSQL database mentioned in the README are
+planned, not included. No backend credentials are required to run the app.
