@@ -69,7 +69,7 @@ Planned but **not implemented yet**: a Java 21 / Spring Boot REST API with Postg
 
 ## 🚀 Getting Started
 
-Requirements: Node.js 22 and npm. Install the Little Deen development build on Android to test native features.
+Requirements: Node.js 22.13 or later (CI and Replit use Node 22; Expo SDK 58 and React Native 0.88 also support Node 24.3 and later) and npm. Install the Little Deen development build on Android to test native features.
 
 ```bash
 npm ci

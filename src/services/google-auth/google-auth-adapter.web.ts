@@ -46,13 +46,10 @@ export const googleAuthAdapter: GoogleAuthAdapter = {
     return AuthService.currentUser ?? null;
   },
 
-  signOut() {
-    if (loaded) {
-      loaded.AuthService.logout();
-      return;
-    }
+  async signOut() {
     if (typeof window === 'undefined') return;
-    void loadWebAuth().then(({ AuthService }) => AuthService.logout());
+    const { AuthService } = await loadWebAuth();
+    AuthService.logout();
   },
 
   errorCode(error) {

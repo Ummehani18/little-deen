@@ -59,7 +59,7 @@ export const googleAuthAdapter: GoogleAuthAdapter = {
     return nitroAuth.AuthService.currentUser ?? null;
   },
 
-  signOut() {
+  async signOut() {
     loadNitroAuth()?.AuthService.logout();
   },
 

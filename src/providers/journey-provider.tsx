@@ -188,7 +188,21 @@ export function JourneyProvider({ children }: PropsWithChildren) {
     if (!owner) return;
 
     const wasGoogleSession = owner.mode === 'google';
-    if (wasGoogleSession) authService.signOutGoogle();
+    // End the Google session first and wait for it. If this fails, the app stays
+    // signed in (local session untouched) instead of clearing local state while
+    // the Google session could still be restored on the next launch.
+    if (wasGoogleSession) {
+      try {
+        await authService.signOutGoogle();
+      } catch (signOutError) {
+        setError(
+          signOutError instanceof Error
+            ? signOutError.message
+            : 'Google sign-out could not be completed.',
+        );
+        throw signOutError;
+      }
+    }
 
     await commit(
       (current) => ({

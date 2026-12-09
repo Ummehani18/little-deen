@@ -72,7 +72,7 @@ export const authService = {
     if (unavailableReason) return unavailableReason;
     if (isGoogleConfigured()) return '';
     const clientIdName = Platform.OS === 'ios' ? 'GOOGLE_IOS_CLIENT_ID' : 'GOOGLE_WEB_CLIENT_ID';
-    return `Google sign-in is not configured yet. Add ${clientIdName} in Replit environment variables.`;
+    return `Google sign-in is not configured yet. Set ${clientIdName} as an environment variable (for example in a local .env file or your EAS environment), then restart the dev server with "npx expo start --clear".`;
   },
 
   async signInWithGoogle(): Promise<GoogleParentIdentity> {
@@ -98,14 +98,18 @@ export const authService = {
     } catch (error) {
       const code = googleAuthAdapter.errorCode(error);
       if (code === 'interaction_required' || code === 'not_signed_in') {
-        googleAuthAdapter.signOut();
+        await googleAuthAdapter.signOut();
         return null;
       }
       throw new Error(authErrorMessage(error));
     }
   },
 
-  signOutGoogle(): void {
-    googleAuthAdapter.signOut();
+  async signOutGoogle(): Promise<void> {
+    try {
+      await googleAuthAdapter.signOut();
+    } catch {
+      throw new Error('Google sign-out could not be completed. You are still signed in.');
+    }
   },
 };
