@@ -39,6 +39,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "9cb46435-66f5-46b0-b0a4-995b5336ea69"
+      }
+    },
+    "owner": "hdevbuilds"
   }
 }

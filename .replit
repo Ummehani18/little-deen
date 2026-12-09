@@ -33,3 +33,9 @@ waitForPort = 5000
 [[ports]]
 localPort = 5000
 externalPort = 80
+
+[userenv]
+
+[userenv.shared]
+GOOGLE_WEB_CLIENT_ID = "476215383994-dncp7k17ce2heqbf75prdcidfnoha1bt.apps.googleusercontent.com"
+GOOGLE_IOS_CLIENT_ID = "476215383994-303jfuthdultlcjsjo4qe6ks8dglgrm0.apps.googleusercontent.com"

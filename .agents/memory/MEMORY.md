@@ -1,1 +1,4 @@
 - [SSR style stability](rnw-ssr-style-stability.md) — Prefer container gaps over per-item horizontal margins when React Native Web markup must hydrate consistently.
+- [EAS builds vs Replit lockfile](eas-build-lockfile.md) — rewrite package-firewall URLs in package-lock.json before eas build, or npm ci fails on EAS.
+- [Metro cache vs config env](metro-config-cache.md) — env-derived app config is cached by Metro; clear the cache after changing Google client IDs.
+- [Native auth loading](native-auth-loading.md) — lazy-load react-native-nitro-auth via the adapters; static imports crash Expo Go.

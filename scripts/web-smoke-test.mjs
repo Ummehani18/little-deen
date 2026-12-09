@@ -1,5 +1,7 @@
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { createServer } from 'node:net';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
@@ -411,8 +413,20 @@ if (production) {
 const serverArgs = production
   ? [cliPath, 'serve', 'dist', '--port', String(port)]
   : [cliPath, 'start', '--web', '--host', 'localhost', '--port', String(port)];
+// The smoke test checks the signed-out flow without contacting Google, so it
+// runs with the Google client IDs blanked and expects the "not configured" note.
+// Metro's transform cache does not account for these values, so the test server
+// gets its own temporary cache directory. This keeps the dev workflow's cache
+// (which holds the real client IDs) separate from the test's blanked IDs.
+const testTmpDir = mkdtempSync(path.join(os.tmpdir(), 'little-deen-smoke-'));
+const testEnv = {
+  ...process.env,
+  GOOGLE_WEB_CLIENT_ID: '',
+  GOOGLE_IOS_CLIENT_ID: '',
+  TMPDIR: testTmpDir,
+};
 const server = spawn(process.execPath, serverArgs, {
-  env: { ...process.env, BROWSER: 'none', CI: '1' },
+  env: { ...testEnv, BROWSER: 'none', CI: '1' },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
 
@@ -453,4 +467,6 @@ try {
 } finally {
   await browser?.close();
   server.kill('SIGTERM');
+  await delay(500);
+  rmSync(testTmpDir, { recursive: true, force: true });
 }

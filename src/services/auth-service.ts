@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
-import { AuthError, AuthService, type AuthUser } from 'react-native-nitro-auth';
+import { googleAuthAdapter } from '@/services/google-auth/google-auth-adapter';
+import type { GoogleAccount } from '@/services/google-auth/types';
 
 export type GoogleParentIdentity = {
   parentId: string;
@@ -26,7 +27,7 @@ function isGoogleConfigured(): boolean {
   return config.googleWebAuthConfigured === true && typeof config.googleWebClientId === 'string';
 }
 
-function createIdentity(user: AuthUser): GoogleParentIdentity {
+function createIdentity(user: GoogleAccount): GoogleParentIdentity {
   if (user.provider !== 'google' || !user.userId) {
     throw new Error('Google did not return a stable account ID. No family profile was opened.');
   }
@@ -39,11 +40,12 @@ function createIdentity(user: AuthUser): GoogleParentIdentity {
 }
 
 function authErrorMessage(error: unknown): string {
-  if (!(error instanceof AuthError)) {
+  const code = googleAuthAdapter.errorCode(error);
+  if (code === null) {
     return error instanceof Error ? error.message : 'Google sign-in could not be completed.';
   }
 
-  switch (error.code) {
+  switch (code) {
     case 'cancelled':
       return 'Google sign-in was cancelled. No account was changed.';
     case 'popup_blocked':
@@ -61,42 +63,42 @@ function authErrorMessage(error: unknown): string {
 }
 
 export const authService = {
-  googleConfigured: isGoogleConfigured,
+  googleConfigured(): boolean {
+    return isGoogleConfigured() && googleAuthAdapter.unavailableReason() === null;
+  },
 
   googleConfigurationMessage(): string {
+    const unavailableReason = googleAuthAdapter.unavailableReason();
+    if (unavailableReason) return unavailableReason;
     if (isGoogleConfigured()) return '';
     const clientIdName = Platform.OS === 'ios' ? 'GOOGLE_IOS_CLIENT_ID' : 'GOOGLE_WEB_CLIENT_ID';
     return `Google sign-in is not configured yet. Add ${clientIdName} in Replit environment variables.`;
   },
 
   async signInWithGoogle(): Promise<GoogleParentIdentity> {
-    if (!isGoogleConfigured()) {
+    if (!this.googleConfigured()) {
       throw new Error(this.googleConfigurationMessage());
     }
 
+    let user: GoogleAccount;
     try {
-      const user = await AuthService.loginAndGetUser('google', {
-        forceAccountPicker: true,
-      });
-      return createIdentity(user);
+      user = await googleAuthAdapter.signIn();
     } catch (error) {
       throw new Error(authErrorMessage(error));
     }
+    return createIdentity(user);
   },
 
   async restoreGoogleSession(): Promise<GoogleParentIdentity | null> {
-    if (!isGoogleConfigured()) return null;
+    if (!this.googleConfigured()) return null;
 
     try {
-      await AuthService.silentRestore();
-      const user = AuthService.currentUser;
+      const user = await googleAuthAdapter.restore();
       return user ? createIdentity(user) : null;
     } catch (error) {
-      if (
-        error instanceof AuthError &&
-        (error.code === 'interaction_required' || error.code === 'not_signed_in')
-      ) {
-        AuthService.logout();
+      const code = googleAuthAdapter.errorCode(error);
+      if (code === 'interaction_required' || code === 'not_signed_in') {
+        googleAuthAdapter.signOut();
         return null;
       }
       throw new Error(authErrorMessage(error));
@@ -104,6 +106,6 @@ export const authService = {
   },
 
   signOutGoogle(): void {
-    AuthService.logout();
+    googleAuthAdapter.signOut();
   },
 };

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { router, type Href } from 'expo-router';
-import { OfficialSocialButton } from 'react-native-nitro-auth/official-buttons';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
 
+import { GoogleSignInButton } from '@/components/auth/google-sign-in-button';
 import { DecorativeBackground } from '@/components/design/decorative-background';
 import { PrimaryButton } from '@/components/design/primary-button';
 import { SectionHeader } from '@/components/design/section-header';
@@ -87,10 +87,7 @@ export default function ParentAuthScreen() {
             />
 
             <View style={styles.googleArea}>
-              <OfficialSocialButton
-                provider="google"
-                appearance="light"
-                shape="rectangular"
+              <GoogleSignInButton
                 disabled={!googleConfigured || googleLoading || demoLoading}
                 loading={googleLoading}
                 onPress={handleGoogleSignIn}
