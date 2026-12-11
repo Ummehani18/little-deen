@@ -42,7 +42,7 @@ export function LearningCategoryCard({
         <View style={styles.artBook}>
           <View style={styles.artSpine} />
         </View>
-        <View style={[styles.mark, { backgroundColor: Palette.cream }]}>
+        <View style={styles.mark}>
           <ThemedText style={styles.markText}>{mark}</ThemedText>
         </View>
       </View>
@@ -75,9 +75,9 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     gap: 6,
     overflow: 'hidden',
-    backgroundColor: Palette.white,
+    backgroundColor: Palette.surface,
     padding: 12,
-    shadowColor: Palette.ocean,
+    shadowColor: Palette.textPrimary,
     shadowOpacity: 0.07,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 5 },
@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
     width: 27,
     height: 27,
     borderRadius: 14,
-    backgroundColor: Palette.sunshine,
+    backgroundColor: Palette.surface,
   },
   artHill: {
     position: 'absolute',
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     bottom: -30,
     height: 58,
     borderRadius: 36,
-    backgroundColor: Palette.garden,
+    backgroundColor: Palette.brandPrimary,
   },
   artBook: {
     position: 'absolute',
@@ -117,9 +117,9 @@ const styles = StyleSheet.create({
     width: 42,
     height: 28,
     borderRadius: 5,
-    backgroundColor: Palette.cream,
+    backgroundColor: Palette.canvas,
     borderBottomWidth: 3,
-    borderColor: Palette.peach,
+    borderColor: Palette.borderStrong,
   },
   artSpine: {
     position: 'absolute',
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     top: 1,
     height: 22,
     width: 1,
-    backgroundColor: Palette.coral,
+    backgroundColor: Palette.textSecondary,
   },
   mark: {
     width: 36,
@@ -135,27 +135,26 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Palette.white,
+    backgroundColor: Palette.surface,
     marginBottom: 5,
   },
   markText: {
-    color: Palette.ocean,
+    color: Palette.brandPrimary,
     fontSize: 17,
     fontWeight: '800',
   },
   title: {
-    color: Palette.ocean,
+    color: Palette.textPrimary,
     fontSize: 16,
     fontWeight: '800',
   },
   description: {
-    color: Palette.ocean,
-    opacity: 0.8,
+    color: Palette.textPrimary,
     fontSize: 12,
     lineHeight: 17,
   },
   status: {
-    color: Palette.plum,
+    color: Palette.textPrimary,
     fontSize: 10,
     marginTop: 4,
   },

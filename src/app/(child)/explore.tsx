@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
     gap: 20,
   },
   note: {
-    color: Palette.muted,
+    color: Palette.textSecondary,
     fontSize: 12,
     lineHeight: 18,
   },
@@ -107,9 +107,9 @@ const styles = StyleSheet.create({
     minHeight: 220,
     overflow: 'hidden',
     borderRadius: 30,
-    backgroundColor: Palette.mint,
+    backgroundColor: Palette.surfaceMint,
     justifyContent: 'flex-end',
-    shadowColor: Palette.ocean,
+    shadowColor: Palette.textPrimary,
     shadowOpacity: 0.12,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 7 },
@@ -129,22 +129,22 @@ const styles = StyleSheet.create({
     padding: 16,
     margin: 12,
     borderRadius: 22,
-    backgroundColor: 'rgba(255,247,232,0.94)',
+    backgroundColor: Palette.overlayCanvas,
   },
   featureKicker: {
-    color: Palette.teal,
+    color: Palette.brandPrimary,
     fontSize: 10,
     letterSpacing: 1,
     fontWeight: '800',
   },
   featureTitle: {
-    color: Palette.ocean,
+    color: Palette.textPrimary,
     fontSize: 21,
     lineHeight: 27,
     fontWeight: '800',
   },
   featureBody: {
-    color: Palette.teal,
+    color: Palette.textSecondary,
     lineHeight: 18,
   },
   categoryGrid: {
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   infoSections: {
     gap: 16,
     borderRadius: 22,
-    backgroundColor: Palette.white,
+    backgroundColor: Palette.surface,
     padding: 18,
   },
 });

@@ -1,9 +1,9 @@
 import { router, type Href } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { BackButton } from '@/components/design/back-button';
 import { DecorativeBackground } from '@/components/design/decorative-background';
 import { ProfileEditor } from '@/components/design/profile-editor';
-import { SecondaryButton } from '@/components/design/secondary-button';
 import { SectionHeader } from '@/components/design/section-header';
 import { ThemedText } from '@/components/themed-text';
 import { Palette } from '@/constants/theme';
@@ -19,16 +19,14 @@ export default function NewProfileScreen() {
   }
 
   return (
-    <DecorativeBackground>
+    <DecorativeBackground variant="parent">
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <View style={styles.content}>
-          <SecondaryButton onPress={() => router.replace('/profiles' as Href)}>
-            Back to profiles
-          </SecondaryButton>
+          <BackButton onPress={() => router.replace('/profiles' as Href)} />
           <SectionHeader
             eyebrow="PARENT SPACE"
             title={journey.profiles.length === 0 ? 'Create the first profile' : 'Add a child profile'}
-            description="Use a display name, age, and decorative avatar. No email or phone number is needed."
+            description="Add a name, an age and an avatar. No email or phone number is needed."
           />
           <ThemedText type="small" style={styles.demoNote}>
             {isDemoSession
@@ -56,7 +54,7 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   demoNote: {
-    color: Palette.muted,
+    color: Palette.textSecondary,
     paddingHorizontal: 2,
   },
 });

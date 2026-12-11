@@ -44,7 +44,7 @@ export default function ProfilesScreen() {
   }
 
   return (
-    <DecorativeBackground>
+    <DecorativeBackground variant="parent">
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.content}>
           <View style={styles.sessionBadge}>
@@ -131,12 +131,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 12,
     borderRadius: 16,
-    backgroundColor: Palette.mint,
+    backgroundColor: Palette.surfaceMint,
     borderWidth: 1,
-    borderColor: '#CBDFB6',
+    borderColor: Palette.border,
   },
   sessionText: {
-    color: Palette.teal,
+    color: Palette.brandPrimary,
     fontSize: 11,
   },
   profileList: {
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   busyText: {
-    color: Palette.garden,
+    color: Palette.brandPrimary,
     paddingLeft: 12,
   },
   emptyPanel: {
@@ -155,22 +155,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 22,
     padding: 18,
-    backgroundColor: Palette.white,
+    backgroundColor: Palette.surface,
   },
   emptyTitle: {
-    color: Palette.ocean,
+    color: Palette.textPrimary,
     fontSize: 17,
     fontWeight: '800',
   },
   emptyBody: {
-    color: Palette.muted,
+    color: Palette.textSecondary,
     lineHeight: 19,
   },
   error: {
-    color: '#9D3E40',
+    color: Palette.feedbackErrorText,
   },
   privacyNote: {
-    color: Palette.muted,
+    color: Palette.textSecondary,
     fontSize: 11,
     lineHeight: 17,
     textAlign: 'center',

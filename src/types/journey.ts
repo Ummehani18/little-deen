@@ -1,6 +1,18 @@
 export const JOURNEY_SCHEMA_VERSION = 1;
 
-export type AvatarId = 'moon' | 'star' | 'lantern' | 'book' | 'garden' | 'arch';
+/** Avatars a parent can choose today. */
+export type SelectableAvatarId = 'boy' | 'girl';
+
+/**
+ * Earlier versions offered six decorative avatars. Profiles saved with those ids stay valid and
+ * keep their avatar, so no data migration is needed.
+ */
+export type LegacyAvatarId = 'moon' | 'star' | 'lantern' | 'book' | 'garden' | 'arch';
+
+export type AvatarId = SelectableAvatarId | LegacyAvatarId;
+
+export const MIN_CHILD_AGE = 4;
+export const MAX_CHILD_AGE = 12;
 
 export type DemoParentSession = {
   mode: 'demo';

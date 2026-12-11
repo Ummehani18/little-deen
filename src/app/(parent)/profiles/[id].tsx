@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { BackButton } from '@/components/design/back-button';
 import { DecorativeBackground } from '@/components/design/decorative-background';
 import { ProfileEditor } from '@/components/design/profile-editor';
 import { PrimaryButton } from '@/components/design/primary-button';
@@ -41,7 +42,7 @@ export default function EditProfileScreen() {
 
   if (!profile) {
     return (
-      <DecorativeBackground>
+      <DecorativeBackground variant="parent">
         <View style={styles.notFound}>
           <SectionHeader title="Profile not found" description="Return to the profile list." />
           <SecondaryButton onPress={() => router.replace('/profiles' as Href)}>
@@ -53,12 +54,10 @@ export default function EditProfileScreen() {
   }
 
   return (
-    <DecorativeBackground>
+    <DecorativeBackground variant="parent">
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <View style={styles.content}>
-          <SecondaryButton onPress={() => router.replace('/profiles' as Href)}>
-            Back to profiles
-          </SecondaryButton>
+          <BackButton onPress={() => router.replace('/profiles' as Href)} />
           <SectionHeader
             eyebrow="PARENT SPACE"
             title={`Edit ${profile.displayName}’s profile`}
@@ -130,38 +129,40 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   error: {
-    color: '#9D3E40',
+    color: Palette.feedbackErrorText,
   },
   deleteButton: {
     minHeight: 48,
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 16,
-    backgroundColor: Palette.pink,
+    borderWidth: 1.5,
+    borderColor: Palette.feedbackError,
+    backgroundColor: Palette.feedbackErrorSurface,
   },
   deleteText: {
-    color: '#9D3E40',
+    color: Palette.feedbackErrorText,
   },
   modalBackdrop: {
     flex: 1,
     justifyContent: 'center',
     padding: 22,
-    backgroundColor: 'rgba(36, 27, 49, 0.55)',
+    backgroundColor: Palette.scrim,
   },
   modalCard: {
     gap: 16,
     borderRadius: 26,
-    backgroundColor: Palette.cream,
+    backgroundColor: Palette.canvas,
     padding: 22,
   },
   modalTitle: {
-    color: Palette.ocean,
+    color: Palette.textPrimary,
     fontSize: 21,
     lineHeight: 27,
     fontWeight: '800',
   },
   modalBody: {
-    color: Palette.muted,
+    color: Palette.textSecondary,
     lineHeight: 20,
   },
 });

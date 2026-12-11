@@ -7,61 +7,157 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
+/**
+ * Little Deen color system (60-30-10).
+ *
+ * Use these semantic tokens instead of hexadecimal values in components.
+ * Contrast ratios noted here were computed with the WCAG 2.x formula.
+ *
+ * Pairing rules:
+ * - Text on brandPrimary: textOnBrand (white). Never textPrimary (2.7:1).
+ * - Text on actionPrimary, accentBlue, accentLavender, achievement and the tints: textPrimary.
+ * - accentBlue with textPrimary is 4.1:1. Use it only for large text (18.66px bold or
+ *   24px regular), borders and graphics. For small text use a tint surface instead.
+ * - achievement (gold) is only for stars, points, badges, achievements and level-ups.
+ */
 export const Palette = {
-  ocean: '#174E78',
-  teal: '#16485B',
-  cream: '#FFF7E8',
-  coral: '#FF9878',
-  sunshine: '#FFC94A',
-  garden: '#A8C77A',
-  mint: '#DDECCB',
-  sky: '#9BDCF2',
-  pink: '#FFC4C5',
-  peach: '#FFE1C2',
-  plum: '#16485B',
-  white: '#FFFCF5',
-  border: '#E8DCC8',
-  muted: '#617781',
-  lavender: '#D9D5EF',
+  // 60% canvas
+  canvas: '#FFFDF7',
+  canvasSecondary: '#F6EFE0',
+  canvasAlternate: '#E4F2FF',
+  /** Cards, inputs and other raised surfaces on a canvas. */
+  surface: '#FFFFFF',
+
+  // 30% structure
+  brandPrimary: '#187A62',
+  accentBlue: '#3E8EDE',
+  accentLavender: '#A78BDA',
+  surfaceMint: '#DDF3EA',
+  surfaceSky: '#DCEEFF',
+  surfaceLavender: '#EEE8FB',
+  /** Foliage of the brand tree. Decorative only; never use for text. */
+  leafGreen: '#A8C77A',
+  leafGreenLight: '#C3D99A',
+  leafGreenMid: '#97B86B',
+  leafGreenDark: '#86AB5E',
+
+  // 10% actions
+  actionPrimary: '#FF8A3D',
+  actionPressed: '#E8742A',
+  /** Disabled buttons: sand fill with textSecondary text (4.9:1). */
+  actionDisabled: '#E9DDCB',
+
+  // Achievement only
+  achievement: '#FFC83D',
+
+  // Text
+  textPrimary: '#2B2A3A',
+  textSecondary: '#5B5B70',
+  textPlaceholder: '#6B6B80',
+  textOnBrand: '#FFFFFF',
+  textOnAction: '#2B2A3A',
+  textOnAccent: '#2B2A3A',
+
+  // Lines and overlays
+  border: '#E3D8C2',
+  borderStrong: '#CFC3AC',
+  /** Borders of text inputs: 3.3:1 against canvas and surface. */
+  borderInput: '#8A8AA0',
+  /** textPrimary at 55% for modal backdrops. */
+  scrim: 'rgba(43, 42, 58, 0.55)',
+  /** canvas at 94% for captions laid over illustrations. */
+  overlayCanvas: 'rgba(255, 253, 247, 0.94)',
+
+  // Feedback
+  feedbackCorrect: '#2FB36D',
+  feedbackRetry: '#FFB020',
+  feedbackError: '#E5484D',
+  feedbackHint: '#FFD966',
+  /**
+   * feedbackError is 3.9:1 on canvas, so it is for borders and icons. Error text and
+   * error banners use these two (5.6:1 together).
+   */
+  feedbackErrorText: '#B3282D',
+  feedbackErrorSurface: '#FDECEC',
+} as const;
+
+/**
+ * Feedback for games and learning activities. Every state needs an icon and a
+ * message in addition to color, and the copy stays encouraging.
+ * - Incorrect answers are retry (amber). Error red is for parent-area errors and timer alerts only.
+ * - Text on correct, retry and hint uses textPrimary (5.2, 7.7 and 10.3:1).
+ */
+export const FeedbackColors = {
+  correct: { background: Palette.feedbackCorrect, text: Palette.textPrimary, icon: '✓' },
+  retry: { background: Palette.feedbackRetry, text: Palette.textPrimary, icon: '↻' },
+  hint: { background: Palette.feedbackHint, text: Palette.textPrimary, icon: '💡' },
+  error: {
+    background: Palette.feedbackErrorSurface,
+    text: Palette.feedbackErrorText,
+    border: Palette.feedbackError,
+    icon: '!',
+  },
+} as const;
+
+/** Background and accent for each screen. Gradients are limited to the Tasbeeh Bird scene. */
+export const ScreenColors = {
+  home: { background: Palette.canvas, accent: Palette.brandPrimary, action: Palette.actionPrimary },
+  guessThePlace: { background: Palette.canvasAlternate, accent: Palette.accentBlue },
+  wordJumble: { background: Palette.surfaceLavender, accent: Palette.accentLavender },
+  storyGarden: { background: Palette.surfaceLavender, accent: Palette.accentLavender },
+  quranCorner: { background: Palette.canvas, accent: Palette.surfaceMint, accentStrong: Palette.brandPrimary },
+  duaCorner: { background: Palette.canvas, accent: Palette.canvasSecondary, accentStrong: Palette.brandPrimary },
+  badges: { background: Palette.canvas, accent: Palette.achievement },
+  parent: { background: Palette.canvasSecondary, accent: Palette.brandPrimary },
+} as const;
+
+export const SceneColors = {
+  tasbeehBird: {
+    gradient: ['#BFE6FF', '#FFF3D6'],
+    treeLight: '#2E9E6B',
+    treeDark: Palette.brandPrimary,
+  },
 } as const;
 
 export const CategoryColors = {
-  islamicKnowledge: Palette.ocean,
-  wordQuest: Palette.coral,
-  tasbeehGarden: Palette.garden,
-  storyGarden: Palette.pink,
-  duaGarden: Palette.peach,
-  quranCorner: Palette.mint,
-  activities: Palette.sky,
+  islamicKnowledge: Palette.surfaceSky,
+  wordQuest: Palette.surfaceLavender,
+  tasbeehGarden: Palette.surfaceMint,
+  storyGarden: Palette.accentLavender,
+  duaGarden: Palette.canvasSecondary,
+  quranCorner: Palette.surfaceMint,
+  activities: Palette.canvasAlternate,
 } as const;
 
-// Keep the previous token names available while existing routes are migrated.
-export const BrandColors = {
-  paper: Palette.cream,
-  ink: Palette.ocean,
-  muted: Palette.muted,
-  teal: Palette.teal,
-  yellow: Palette.sunshine,
-  coral: Palette.coral,
-  lilac: Palette.lavender,
-  white: Palette.white,
-  border: Palette.border,
+/**
+ * Evening theme for bedtime duas and Tasbeeh. It is the `dark` entry of `Colors`
+ * and follows the device color scheme. No screen is forced into it.
+ */
+export const NightPalette = {
+  background: '#1B2238',
+  surface: '#252E4A',
+  surfaceSelected: '#303B5E',
+  text: '#F3EFE6',
+  textSecondary: '#B7BCD0',
+  primary: '#5CC2A5',
+  action: '#FFB066',
+  textOnAction: '#1B2238',
 } as const;
 
 export const Colors = {
   light: {
-    text: Palette.ocean,
-    background: Palette.cream,
-    backgroundElement: Palette.white,
-    backgroundSelected: Palette.peach,
-    textSecondary: Palette.muted,
+    text: Palette.textPrimary,
+    background: Palette.canvas,
+    backgroundElement: Palette.surface,
+    backgroundSelected: Palette.surfaceMint,
+    textSecondary: Palette.textSecondary,
   },
   dark: {
-    text: Palette.cream,
-    background: Palette.teal,
-    backgroundElement: Palette.ocean,
-    backgroundSelected: '#286577',
-    textSecondary: '#C9DCE0',
+    text: NightPalette.text,
+    background: NightPalette.background,
+    backgroundElement: NightPalette.surface,
+    backgroundSelected: NightPalette.surfaceSelected,
+    textSecondary: NightPalette.textSecondary,
   },
 } as const;
 

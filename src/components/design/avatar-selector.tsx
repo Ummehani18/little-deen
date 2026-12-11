@@ -1,22 +1,41 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { Palette } from '@/constants/theme';
-import type { AvatarId } from '@/types/journey';
+import type { AvatarId, LegacyAvatarId, SelectableAvatarId } from '@/types/journey';
 
 import { ThemedText } from '../themed-text';
 
-export const AVATAR_OPTIONS = [
-  { id: 'moon', label: 'Moon', color: Palette.sky },
-  { id: 'star', label: 'Star', color: Palette.sunshine },
-  { id: 'lantern', label: 'Lantern', color: Palette.peach },
-  { id: 'book', label: 'Book', color: Palette.sky },
-  { id: 'garden', label: 'Garden', color: Palette.mint },
-  { id: 'arch', label: 'Arch', color: Palette.coral },
-] as const;
+const AVATAR_IMAGES: Record<SelectableAvatarId, number> = {
+  boy: require('../../assets/images/brand/avatars/boy.webp'),
+  girl: require('../../assets/images/brand/avatars/girl.webp'),
+};
 
-type AvatarSelectorProps = {
-  selected: AvatarId;
-  onSelect: (avatar: AvatarId) => void;
+/** The two avatars a parent can choose from. */
+export const AVATAR_CHOICES: readonly { id: SelectableAvatarId; label: string; description: string }[] = [
+  { id: 'boy', label: 'Boy', description: 'Boy avatar with a kufi' },
+  { id: 'girl', label: 'Girl', description: 'Girl avatar with a hijab' },
+];
+
+function isSelectableAvatar(avatar: AvatarId): avatar is SelectableAvatarId {
+  return avatar === 'boy' || avatar === 'girl';
+}
+
+/**
+ * Decorative avatars from earlier versions. Profiles that were saved with one of these keep
+ * showing it, but they can no longer be picked for new profiles.
+ */
+const LEGACY_AVATARS: readonly { id: LegacyAvatarId; color: string; foreground: string }[] = [
+  { id: 'moon', color: Palette.accentBlue, foreground: Palette.surface },
+  { id: 'star', color: Palette.accentLavender, foreground: Palette.textPrimary },
+  { id: 'lantern', color: Palette.canvasSecondary, foreground: Palette.brandPrimary },
+  { id: 'book', color: Palette.surfaceSky, foreground: Palette.brandPrimary },
+  { id: 'garden', color: Palette.surfaceMint, foreground: Palette.brandPrimary },
+  { id: 'arch', color: Palette.brandPrimary, foreground: Palette.surface },
+];
+
+type AvatarChoiceCardsProps = {
+  selected: AvatarId | null;
+  onSelect: (avatar: SelectableAvatarId) => void;
 };
 
 type AvatarBadgeProps = {
@@ -24,23 +43,35 @@ type AvatarBadgeProps = {
   size?: number;
 };
 
-export function AvatarSelector({ selected, onSelect }: AvatarSelectorProps) {
+/** Two large cards, one per avatar. The chosen card has a border, a tint and a check mark. */
+export function AvatarChoiceCards({ selected, onSelect }: AvatarChoiceCardsProps) {
   return (
-    <View style={styles.selector}>
-      {AVATAR_OPTIONS.map((option) => {
-        const active = option.id === selected;
+    <View accessibilityRole="radiogroup" style={styles.choices}>
+      {AVATAR_CHOICES.map((choice) => {
+        const active = choice.id === selected;
         return (
           <Pressable
-            key={option.id}
+            key={choice.id}
             accessibilityRole="radio"
-            accessibilityLabel={`${option.label} avatar`}
+            accessibilityLabel={`${choice.label} avatar`}
+            accessibilityHint={choice.description}
             accessibilityState={{ checked: active }}
-            onPress={() => onSelect(option.id)}
-            style={[styles.option, active && styles.selectedOption]}>
-            <AvatarBadge avatar={option.id} size={48} />
-            <ThemedText type="small" style={styles.optionLabel}>
-              {option.label}
+            aria-checked={active}
+            onPress={() => onSelect(choice.id)}
+            style={({ pressed }) => [
+              styles.choice,
+              active && styles.choiceActive,
+              pressed && styles.choicePressed,
+            ]}>
+            <AvatarBadge avatar={choice.id} size={84} />
+            <ThemedText style={[styles.choiceLabel, active && styles.choiceLabelActive]}>
+              {choice.label}
             </ThemedText>
+            {active ? (
+              <View style={styles.check} accessible={false}>
+                <ThemedText style={styles.checkMark}>✓</ThemedText>
+              </View>
+            ) : null}
           </Pressable>
         );
       })}
@@ -49,7 +80,27 @@ export function AvatarSelector({ selected, onSelect }: AvatarSelectorProps) {
 }
 
 export function AvatarBadge({ avatar, size = 56 }: AvatarBadgeProps) {
-  const option = AVATAR_OPTIONS.find((candidate) => candidate.id === avatar) ?? AVATAR_OPTIONS[0];
+  if (isSelectableAvatar(avatar)) {
+    return (
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={[
+          styles.badge,
+          { width: size, height: size, borderRadius: size / 2, backgroundColor: Palette.surfaceSky },
+        ]}>
+        <Image
+          source={AVATAR_IMAGES[avatar]}
+          resizeMode="cover"
+          fadeDuration={0}
+          style={{ width: size, height: size }}
+        />
+      </View>
+    );
+  }
+
+  const option = LEGACY_AVATARS.find((candidate) => candidate.id === avatar) ?? LEGACY_AVATARS[0]!;
+  const fg = option.foreground;
 
   return (
     <View
@@ -65,26 +116,26 @@ export function AvatarBadge({ avatar, size = 56 }: AvatarBadgeProps) {
         },
       ]}>
       {avatar === 'moon' ? (
-        <View style={styles.moon}>
-          <View style={styles.moonCutout} />
+        <View style={[styles.moon, { backgroundColor: fg }]}>
+          <View style={[styles.moonCutout, { backgroundColor: option.color }]} />
         </View>
       ) : avatar === 'star' ? (
-        <View style={styles.star} />
+        <View style={[styles.star, { borderBottomColor: fg }]} />
       ) : avatar === 'lantern' ? (
-        <View style={styles.lantern}>
-          <View style={styles.lanternLight} />
+        <View style={[styles.lantern, { borderColor: fg }]}>
+          <View style={[styles.lanternLight, { backgroundColor: Palette.accentLavender }]} />
         </View>
       ) : avatar === 'book' ? (
-        <View style={styles.book}>
-          <View style={styles.bookSpine} />
+        <View style={[styles.book, { borderColor: fg }]}>
+          <View style={[styles.bookSpine, { backgroundColor: fg }]} />
         </View>
       ) : avatar === 'garden' ? (
         <View style={styles.tree}>
-          <View style={styles.treeTop} />
+          <View style={[styles.treeTop, { backgroundColor: fg }]} />
           <View style={styles.treeTrunk} />
         </View>
       ) : (
-        <View style={styles.arch}>
+        <View style={[styles.arch, { borderColor: fg }]}>
           <View style={styles.archOpening} />
         </View>
       )}
@@ -93,29 +144,55 @@ export function AvatarBadge({ avatar, size = 56 }: AvatarBadgeProps) {
 }
 
 const styles = StyleSheet.create({
-  selector: {
+  choices: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
+    gap: 12,
   },
-  option: {
-    minWidth: 82,
-    minHeight: 86,
+  choice: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 150,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
+    gap: 10,
+    paddingVertical: 14,
+    paddingHorizontal: 8,
     borderWidth: 2,
-    borderColor: 'transparent',
-    borderRadius: 17,
-    padding: 5,
+    borderColor: Palette.borderStrong,
+    borderRadius: 22,
+    backgroundColor: Palette.surface,
   },
-  selectedOption: {
-    borderColor: Palette.teal,
-    backgroundColor: Palette.white,
+  choiceActive: {
+    borderColor: Palette.brandPrimary,
+    backgroundColor: Palette.surfaceMint,
   },
-  optionLabel: {
-    color: Palette.plum,
-    fontSize: 11,
+  choicePressed: {
+    opacity: 0.85,
+  },
+  choiceLabel: {
+    color: Palette.textPrimary,
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  choiceLabelActive: {
+    fontWeight: '900',
+  },
+  check: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Palette.brandPrimary,
+  },
+  checkMark: {
+    color: Palette.textOnBrand,
+    fontSize: 15,
+    lineHeight: 18,
+    fontWeight: '900',
   },
   badge: {
     alignItems: 'center',
@@ -126,7 +203,6 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: Palette.white,
   },
   moonCutout: {
     position: 'absolute',
@@ -135,7 +211,6 @@ const styles = StyleSheet.create({
     top: -3,
     left: 8,
     borderRadius: 12,
-    backgroundColor: Palette.lavender,
   },
   star: {
     width: 0,
@@ -145,14 +220,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: 25,
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    borderBottomColor: Palette.white,
     transform: [{ rotate: '35deg' }],
   },
   lantern: {
     width: 22,
     height: 28,
     borderWidth: 3,
-    borderColor: Palette.white,
     borderRadius: 9,
     justifyContent: 'center',
     alignItems: 'center',
@@ -161,20 +234,17 @@ const styles = StyleSheet.create({
     width: 8,
     height: 14,
     borderRadius: 5,
-    backgroundColor: Palette.sunshine,
   },
   book: {
     width: 31,
     height: 23,
     borderWidth: 2,
-    borderColor: Palette.white,
     borderRadius: 4,
     flexDirection: 'row',
   },
   bookSpine: {
     width: 1,
     height: '100%',
-    backgroundColor: Palette.white,
     marginLeft: '50%',
   },
   tree: {
@@ -184,18 +254,16 @@ const styles = StyleSheet.create({
     width: 23,
     height: 23,
     borderRadius: 12,
-    backgroundColor: Palette.white,
   },
   treeTrunk: {
     width: 5,
     height: 10,
-    backgroundColor: Palette.plum,
+    backgroundColor: Palette.textPrimary,
   },
   arch: {
     width: 26,
     height: 31,
     borderWidth: 3,
-    borderColor: Palette.white,
     borderTopLeftRadius: 14,
     borderTopRightRadius: 14,
     borderBottomWidth: 0,
@@ -207,6 +275,6 @@ const styles = StyleSheet.create({
     height: 18,
     borderTopLeftRadius: 8,
     borderTopRightRadius: 8,
-    backgroundColor: Palette.coral,
+    backgroundColor: Palette.canvasSecondary,
   },
 });

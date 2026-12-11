@@ -9,7 +9,8 @@ import {
 import type { ComponentRef, Ref } from 'react';
 import { Pressable, View, StyleSheet, useWindowDimensions } from 'react-native';
 
-import { BrandColors, MaxContentWidth, Palette, Spacing } from '@/constants/theme';
+import { BrandMark } from '@/components/brand/brand-mark';
+import { MaxContentWidth, Palette, Spacing } from '@/constants/theme';
 
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
@@ -44,7 +45,6 @@ export function TabButton({ children, isFocused, ref, ...props }: TabTriggerSlot
         style={styles.tabButtonView}>
         <ThemedText
           type="smallBold"
-          style={{ color: isFocused ? Palette.ocean : Palette.muted }}
           themeColor={isFocused ? 'text' : 'textSecondary'}>
           {children}
         </ThemedText>
@@ -61,9 +61,7 @@ export function CustomTabList({ compact = false, ...props }: TabListProps & { co
         style={[styles.innerContainer, compact && styles.compactInnerContainer]}>
         {!compact ? (
           <View style={styles.brandLockup}>
-            <View style={styles.brandMark}>
-              <ThemedText style={styles.brandMarkText}>L</ThemedText>
-            </View>
+            <BrandMark size={32} />
             <View>
               <ThemedText type="smallBold" style={styles.brandText}>Little Deen</ThemedText>
               <ThemedText style={styles.brandCaption}>GROWING WITH GOODNESS</ThemedText>
@@ -99,9 +97,9 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     maxWidth: MaxContentWidth,
     borderWidth: 1,
-    borderColor: BrandColors.border,
-    backgroundColor: BrandColors.paper,
-    shadowColor: Palette.ocean,
+    borderColor: Palette.border,
+    backgroundColor: Palette.canvas,
+    shadowColor: Palette.textPrimary,
     shadowOpacity: 0.14,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 8 },
@@ -115,7 +113,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
   },
   brandText: {
-    color: BrandColors.ink,
+    color: Palette.textPrimary,
     lineHeight: 18,
   },
   brandLockup: {
@@ -124,21 +122,8 @@ const styles = StyleSheet.create({
     gap: 8,
     marginRight: 'auto',
   },
-  brandMark: {
-    width: 30,
-    height: 30,
-    borderRadius: 11,
-    backgroundColor: BrandColors.teal,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  brandMarkText: {
-    color: BrandColors.white,
-    fontSize: 16,
-    fontWeight: '800',
-  },
   brandCaption: {
-    color: BrandColors.muted,
+    color: Palette.textSecondary,
     fontSize: 7,
     lineHeight: 10,
     letterSpacing: 1,

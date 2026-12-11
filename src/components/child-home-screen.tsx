@@ -1,13 +1,23 @@
 import { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  Image,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, type Href } from 'expo-router';
 
+import { BrandMark } from '@/components/brand/brand-mark';
 import { AvatarBadge } from '@/components/design/avatar-selector';
 import { DecorativeBackground } from '@/components/design/decorative-background';
 import { ProgressIndicator } from '@/components/design/progress-indicator';
 import { ThemedText } from '@/components/themed-text';
 import { CategoryColors, Palette } from '@/constants/theme';
+import { useJourney } from '@/providers/journey-provider';
 import type { ChildProfile } from '@/types/journey';
 
 const lessons = [
@@ -51,48 +61,94 @@ type ChildHomeProps = {
 
 export function ChildHome({ profile }: ChildHomeProps) {
   const { width } = useWindowDimensions();
+  const { journey } = useJourney();
+  const insets = useSafeAreaInsets();
   const isNarrow = width < 380;
   const [expandedLesson, setExpandedLesson] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  // Children have no accounts of their own. The parent's Google email is shown when there is
+  // one; demo mode shows a plain label instead of any address.
+  const session = journey.session;
+  const parentAccount =
+    session?.mode === 'google' ? (session.email ?? 'Google account') : 'Demo account';
 
   return (
-    <DecorativeBackground>
+    <DecorativeBackground showSun={false}>
       <SafeAreaView style={styles.safeArea} edges={['top']}>
+        <View style={styles.headerWrap} testID="home-header">
+          <View style={styles.topBar}>
+            <View style={styles.brandLockup}>
+              <BrandMark size={40} />
+              <View style={styles.brandCopy}>
+                <ThemedText style={styles.brandName}>Little Deen</ThemedText>
+                <ThemedText style={styles.brandCaption}>GROWING WITH GOODNESS</ThemedText>
+              </View>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Profile menu for ${profile.displayName}`}
+              accessibilityState={{ expanded: menuOpen }}
+              aria-expanded={menuOpen}
+              onPress={() => setMenuOpen((open) => !open)}
+              style={({ pressed }) => [styles.profileTrigger, pressed && styles.pressed]}>
+              <AvatarBadge avatar={profile.avatarId} size={36} />
+              <View style={[styles.profileCopy, isNarrow && styles.profileCopyNarrow]}>
+                <ThemedText style={styles.profileName} numberOfLines={1}>
+                  {profile.displayName}
+                </ThemedText>
+                <ThemedText style={styles.profileAge}>Age {profile.age}</ThemedText>
+              </View>
+              <ThemedText aria-hidden style={styles.profileChevron}>
+                {menuOpen ? '\u25B4' : '\u25BE'}
+              </ThemedText>
+            </Pressable>
+          </View>
+
+        </View>
+
+        {menuOpen ? (
+          <Pressable
+            accessibilityLabel="Close profile menu"
+            onPress={() => setMenuOpen(false)}
+            style={styles.menuBackdrop}
+          />
+        ) : null}
+
+        {menuOpen ? (
+          <View pointerEvents="box-none" style={[styles.menuLayer, { top: insets.top + 60 }]}>
+            <View pointerEvents="box-none" style={styles.menuColumn}>
+              <View accessibilityRole="menu" style={styles.menu} testID="profile-menu">
+                <Pressable
+                  accessibilityRole="menuitem"
+                  accessibilityLabel="Switch profile"
+                  onPress={() => {
+                    setMenuOpen(false);
+                    router.replace('/switch-profile' as Href);
+                  }}
+                  style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}>
+                  <ThemedText style={styles.menuItemText}>Switch profile</ThemedText>
+                </Pressable>
+                <View style={styles.menuDivider} />
+                <Pressable
+                  accessibilityRole="menuitem"
+                  accessibilityLabel="View profile"
+                  onPress={() => {
+                    setMenuOpen(false);
+                    setProfileOpen(true);
+                  }}
+                  style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}>
+                  <ThemedText style={styles.menuItemText}>View profile</ThemedText>
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        ) : null}
         <ScrollView
           style={styles.scroll}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}>
           <View style={styles.page} testID="home-page">
-            <View style={styles.topBar}>
-              <View style={styles.brandLockup}>
-                <View style={styles.brandMark} accessible={false}>
-                  <View style={styles.brandMoon} />
-                  <View style={styles.brandMoonCutout} />
-                </View>
-                <View style={styles.brandCopy}>
-                  <ThemedText style={styles.brandName}>Little Deen</ThemedText>
-                  <ThemedText style={styles.brandCaption}>GROWING WITH GOODNESS</ThemedText>
-                </View>
-              </View>
-              <View style={styles.profileTools}>
-                <View style={styles.profileBadge}>
-                  <AvatarBadge avatar={profile.avatarId} size={36} />
-                  <View style={styles.profileCopy}>
-                    <ThemedText style={styles.profileName} numberOfLines={1}>
-                      {profile.displayName}
-                    </ThemedText>
-                    <ThemedText style={styles.profileAge}>Age {profile.age}</ThemedText>
-                  </View>
-                </View>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Switch child profile"
-                  onPress={() => router.replace('/switch-profile' as Href)}
-                  style={({ pressed }) => [styles.switchButton, pressed && styles.pressed]}>
-                  <ThemedText style={styles.switchText}>Switch</ThemedText>
-                </Pressable>
-              </View>
-            </View>
-
             <View style={styles.welcomeCard} testID="home-hero">
               <View style={[styles.welcomeCopy, isNarrow && styles.welcomeCopyNarrow]}>
                 <View style={styles.welcomeEyebrow}>
@@ -118,7 +174,7 @@ export function ChildHome({ profile }: ChildHomeProps) {
                   accessibilityRole="button"
                   accessibilityLabel="Preview Story Garden"
                   onPress={() => setExpandedLesson((current) => (current === 'stories' ? null : 'stories'))}
-                  style={({ pressed }) => [styles.welcomeAction, pressed && styles.pressed]}>
+                  style={({ pressed }) => [styles.welcomeAction, pressed && styles.actionPressed]}>
                   <ThemedText style={styles.welcomeActionText}>Wander into Story Garden</ThemedText>
                   <ThemedText aria-hidden style={styles.welcomeActionArrow}>→</ThemedText>
                 </Pressable>
@@ -226,7 +282,7 @@ export function ChildHome({ profile }: ChildHomeProps) {
                   onPress={() =>
                     setExpandedLesson((current) => (current === 'stories' ? null : 'stories'))
                   }
-                  style={({ pressed }) => [styles.featureAction, pressed && styles.pressed]}>
+                  style={({ pressed }) => [styles.featureAction, pressed && styles.actionPressed]}>
                   <ThemedText style={styles.featureActionText}>
                     {expandedLesson === 'stories' ? 'Close Story Garden preview' : 'Preview Story Garden'}
                   </ThemedText>
@@ -296,9 +352,35 @@ export function ChildHome({ profile }: ChildHomeProps) {
             </View>
           </View>
         </ScrollView>
+
+        <Modal
+          visible={profileOpen}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setProfileOpen(false)}>
+          <View style={styles.modalBackdrop}>
+            <View style={styles.profileCard} testID="profile-card">
+              <AvatarBadge avatar={profile.avatarId} size={96} />
+              <ThemedText style={styles.profileCardName}>{profile.displayName}</ThemedText>
+              <ThemedText style={styles.profileCardAge}>{profile.age} years old</ThemedText>
+              <View style={styles.profileCardRow}>
+                <ThemedText style={styles.profileCardLabel}>PARENT ACCOUNT</ThemedText>
+                <ThemedText style={styles.profileCardValue} testID="profile-card-account">
+                  {parentAccount}
+                </ThemedText>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Close profile"
+                onPress={() => setProfileOpen(false)}
+                style={({ pressed }) => [styles.profileCardClose, pressed && styles.pressed]}>
+                <ThemedText style={styles.profileCardCloseText}>Close</ThemedText>
+              </Pressable>
+            </View>
+          </View>
+        </Modal>
       </SafeAreaView>
-    </DecorativeBackground>
-  );
+    </DecorativeBackground>  );
 }
 
 const styles = StyleSheet.create({
@@ -320,100 +402,188 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     gap: 15,
   },
+  headerWrap: {
+    width: '100%',
+    maxWidth: 800,
+    alignSelf: 'center',
+    zIndex: 20,
+    elevation: 20,
+    paddingHorizontal: 18,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: Palette.border,
+    backgroundColor: Palette.canvas,
+  },
   topBar: {
-    minHeight: 70,
+    minHeight: 64,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
   },
   brandLockup: {
+    flexShrink: 1,
     minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 9,
   },
-  brandMark: {
-    width: 38,
-    height: 38,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Palette.plum,
-  },
-  brandMoon: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: Palette.sunshine,
-  },
-  brandMoonCutout: {
-    position: 'absolute',
-    top: 7,
-    left: 17,
-    width: 16,
-    height: 16,
-    borderRadius: 9,
-    backgroundColor: Palette.plum,
-  },
   brandCopy: { minWidth: 0 },
   brandName: {
-    color: Palette.plum,
+    color: Palette.brandPrimary,
     fontSize: 17,
     lineHeight: 21,
     fontWeight: '900',
   },
   brandCaption: {
-    color: Palette.muted,
+    color: Palette.textSecondary,
     fontSize: 7,
     lineHeight: 11,
     letterSpacing: 1.05,
     fontWeight: '800',
   },
-  profileTools: {
-    minWidth: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-  },
-  profileBadge: {
-    minWidth: 0,
+  profileTrigger: {
+    minHeight: 48,
+    flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    paddingVertical: 4,
+    paddingLeft: 4,
+    paddingRight: 8,
+    borderRadius: 24,
   },
   profileCopy: { minWidth: 0, maxWidth: 90 },
+  profileCopyNarrow: { maxWidth: 52 },
   profileName: {
-    color: Palette.plum,
+    color: Palette.textPrimary,
     fontSize: 11,
     fontWeight: '800',
   },
   profileAge: {
-    color: Palette.muted,
+    color: Palette.textSecondary,
     fontSize: 9,
   },
-  switchButton: {
-    minHeight: 38,
-    justifyContent: 'center',
-    paddingHorizontal: 10,
-    borderRadius: 13,
-    backgroundColor: Palette.white,
+  profileChevron: {
+    color: Palette.brandPrimary,
+    fontSize: 12,
+  },
+  menuLayer: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    zIndex: 30,
+    elevation: 30,
+  },
+  menuColumn: {
+    width: '100%',
+    maxWidth: 800,
+    alignItems: 'flex-end',
+    paddingHorizontal: 18,
+  },
+  menu: {
+    width: 200,
+    overflow: 'hidden',
     borderWidth: 1,
     borderColor: Palette.border,
+    borderRadius: 18,
+    backgroundColor: Palette.surface,
+    shadowColor: Palette.textPrimary,
+    shadowOpacity: 0.14,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 12,
   },
-  switchText: {
-    color: Palette.plum,
+  menuItem: {
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+  },
+  menuItemPressed: {
+    backgroundColor: Palette.surfaceMint,
+  },
+  menuItemText: {
+    color: Palette.textPrimary,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  menuDivider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: Palette.border,
+  },
+  menuBackdrop: {
+    ...StyleSheet.absoluteFill,
+    zIndex: 10,
+  },
+  modalBackdrop: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 22,
+    backgroundColor: Palette.scrim,
+  },
+  profileCard: {
+    width: '100%',
+    maxWidth: 340,
+    alignItems: 'center',
+    gap: 6,
+    padding: 24,
+    borderRadius: 26,
+    backgroundColor: Palette.canvas,
+  },
+  profileCardName: {
+    marginTop: 8,
+    color: Palette.textPrimary,
+    fontSize: 24,
+    lineHeight: 30,
+    fontWeight: '900',
+  },
+  profileCardAge: {
+    color: Palette.textSecondary,
+    fontSize: 15,
+  },
+  profileCardRow: {
+    width: '100%',
+    alignItems: 'center',
+    gap: 2,
+    marginTop: 14,
+    padding: 12,
+    borderRadius: 16,
+    backgroundColor: Palette.surfaceMint,
+  },
+  profileCardLabel: {
+    color: Palette.brandPrimary,
     fontSize: 10,
     fontWeight: '800',
+    letterSpacing: 1,
   },
-  welcomeCard: {
+  profileCardValue: {
+    color: Palette.textPrimary,
+    fontSize: 14,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  profileCardClose: {
+    width: '100%',
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 12,
+    borderRadius: 16,
+    backgroundColor: Palette.actionPrimary,
+  },
+  profileCardCloseText: {
+    color: Palette.textOnAction,
+    fontSize: 15,
+    fontWeight: '800',
+  },  welcomeCard: {
     minHeight: 254,
     justifyContent: 'flex-start',
     paddingHorizontal: 22,
     paddingTop: 22,
     paddingBottom: 18,
     borderRadius: 30,
-    backgroundColor: Palette.sky,
+    backgroundColor: Palette.canvasAlternate,
     overflow: 'hidden',
   },
   welcomeCopy: {
@@ -430,17 +600,17 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 4,
-    backgroundColor: Palette.coral,
+    backgroundColor: Palette.actionPrimary,
   },
   welcomeEyebrowText: {
-    color: '#4B7D83',
+    color: Palette.brandPrimary,
     fontSize: 9,
     letterSpacing: 1,
     fontWeight: '900',
   },
   welcomeTitle: {
     maxWidth: 290,
-    color: Palette.plum,
+    color: Palette.textPrimary,
     fontSize: 29,
     lineHeight: 34,
     fontWeight: '900',
@@ -455,7 +625,7 @@ const styles = StyleSheet.create({
   welcomeBody: {
     maxWidth: 230,
     marginTop: 7,
-    color: '#536A75',
+    color: Palette.textSecondary,
     fontSize: 11,
     lineHeight: 16,
   },
@@ -474,29 +644,29 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingHorizontal: 12,
     borderRadius: 14,
-    backgroundColor: Palette.teal,
+    backgroundColor: Palette.actionPrimary,
   },
   welcomeActionText: {
-    color: Palette.cream,
+    color: Palette.textOnAction,
     fontSize: 10,
     fontWeight: '800',
   },
   welcomeActionArrow: {
-    color: Palette.sunshine,
+    color: Palette.textOnAction,
     fontSize: 16,
     fontWeight: '900',
   },
   arabicGreeting: {
-    color: Palette.plum,
+    color: Palette.textPrimary,
     fontSize: 15,
   },
   footnoteDivider: {
     width: 20,
     height: 1,
-    backgroundColor: '#88AEB7',
+    backgroundColor: Palette.textSecondary,
   },
   footnoteText: {
-    color: '#536A75',
+    color: Palette.textSecondary,
     fontSize: 7,
     fontWeight: '700',
   },
@@ -514,90 +684,6 @@ const styles = StyleSheet.create({
     height: '100%',
     opacity: 0.94,
   },
-  welcomeSun: {
-    position: 'absolute',
-    top: 4,
-    right: 42,
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: Palette.sunshine,
-  },
-  welcomeHillBack: {
-    position: 'absolute',
-    left: -10,
-    right: -30,
-    bottom: -62,
-    height: 115,
-    borderRadius: 90,
-    backgroundColor: '#A7D9C1',
-  },
-  welcomeHillFront: {
-    position: 'absolute',
-    left: 79,
-    right: -42,
-    bottom: -70,
-    height: 114,
-    borderRadius: 90,
-    backgroundColor: Palette.garden,
-  },
-  welcomeArch: {
-    position: 'absolute',
-    left: 39,
-    bottom: 23,
-    width: 48,
-    height: 65,
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    borderTopLeftRadius: 25,
-    borderTopRightRadius: 25,
-    borderBottomWidth: 0,
-    borderWidth: 4,
-    borderColor: '#FFF8E9',
-  },
-  welcomeArchOpening: {
-    width: 21,
-    height: 37,
-    borderTopLeftRadius: 12,
-    borderTopRightRadius: 12,
-    backgroundColor: Palette.coral,
-  },
-  welcomeBook: {
-    position: 'absolute',
-    right: 41,
-    bottom: 29,
-    width: 42,
-    height: 31,
-    flexDirection: 'row',
-    transform: [{ rotate: '-9deg' }],
-    borderRadius: 5,
-    backgroundColor: '#FFF8E9',
-    borderBottomWidth: 3,
-    borderColor: '#D4B77A',
-  },
-  welcomeBookSpine: {
-    width: 1,
-    height: 25,
-    marginLeft: 20,
-    backgroundColor: '#D4B77A',
-  },
-  welcomeBookLine: {
-    position: 'absolute',
-    left: 5,
-    top: 9,
-    width: 10,
-    height: 1,
-    backgroundColor: '#B9AA8B',
-  },
-  welcomeStar: {
-    position: 'absolute',
-    top: 21,
-    left: 24,
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: Palette.white,
-  },
   sectionHeading: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -607,21 +693,21 @@ const styles = StyleSheet.create({
   sectionText: { flex: 1, minWidth: 0 },
   sectionKicker: {
     marginBottom: 5,
-    color: Palette.garden,
+    color: Palette.brandPrimary,
     fontSize: 9,
     lineHeight: 13,
     fontWeight: '900',
     letterSpacing: 1.15,
   },
   sectionTitle: {
-    color: Palette.plum,
+    color: Palette.textPrimary,
     fontSize: 22,
     lineHeight: 28,
     fontWeight: '900',
   },
   sectionSubtitle: {
     marginTop: 4,
-    color: Palette.muted,
+    color: Palette.textSecondary,
     fontSize: 11,
     lineHeight: 17,
   },
@@ -631,16 +717,16 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFF0CA',
+    backgroundColor: Palette.surfaceMint,
     transform: [{ rotate: '12deg' }],
   },
   pathSealCenter: {
     width: 14,
     height: 14,
     borderRadius: 7,
-    backgroundColor: Palette.coral,
+    backgroundColor: Palette.brandPrimary,
     borderWidth: 4,
-    borderColor: '#FFF8E9',
+    borderColor: Palette.surfaceMint,
   },
   lessonGrid: {
     flexDirection: 'row',
@@ -656,8 +742,8 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: '#F0E8DC',
-    backgroundColor: '#FFFDF8',
+    borderColor: Palette.border,
+    backgroundColor: Palette.surface,
   },
   lessonCardNarrow: {
     flexBasis: 122,
@@ -677,32 +763,32 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   lessonGlyph: {
-    color: Palette.plum,
+    color: Palette.textPrimary,
     fontSize: 15,
     fontWeight: '900',
   },
   lessonIndex: {
-    color: '#B5AEBB',
+    color: Palette.textSecondary,
     fontSize: 9,
     letterSpacing: 1,
     fontWeight: '900',
   },
   lessonTitle: {
-    color: Palette.plum,
+    color: Palette.textPrimary,
     fontSize: 14,
     lineHeight: 19,
     fontWeight: '900',
   },
   lessonSubtitle: {
     marginTop: 3,
-    color: Palette.muted,
+    color: Palette.textSecondary,
     fontSize: 10,
     lineHeight: 15,
   },
   lessonNote: {
     marginTop: 9,
     paddingTop: 8,
-    color: '#5D5865',
+    color: Palette.textSecondary,
     fontSize: 10,
     lineHeight: 15,
     borderTopWidth: StyleSheet.hairlineWidth,
@@ -719,17 +805,17 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: Palette.garden,
+    backgroundColor: Palette.brandPrimary,
   },
   lessonStatus: {
     flex: 1,
-    color: '#77717E',
+    color: Palette.textSecondary,
     fontSize: 8,
     lineHeight: 12,
     fontWeight: '700',
   },
   lessonArrow: {
-    color: Palette.plum,
+    color: Palette.textPrimary,
     fontSize: 16,
     fontWeight: '800',
   },
@@ -740,7 +826,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     padding: 20,
     borderRadius: 26,
-    backgroundColor: Palette.plum,
+    backgroundColor: Palette.brandPrimary,
   },
   featureCardNarrow: {
     minHeight: 300,
@@ -761,8 +847,8 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 9,
     overflow: 'hidden',
-    backgroundColor: '#56496C',
-    color: '#F5D97D',
+    backgroundColor: Palette.canvas,
+    color: Palette.brandPrimary,
     fontSize: 8,
     lineHeight: 11,
     fontWeight: '900',
@@ -770,14 +856,14 @@ const styles = StyleSheet.create({
   },
   featureTitle: {
     maxWidth: 280,
-    color: Palette.white,
+    color: Palette.textOnBrand,
     fontSize: 21,
     lineHeight: 26,
     fontWeight: '900',
   },
   featureDescription: {
     maxWidth: 310,
-    color: '#DED7E9',
+    color: Palette.textOnBrand,
     fontSize: 11,
     lineHeight: 17,
   },
@@ -791,15 +877,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 9,
     borderRadius: 14,
-    backgroundColor: Palette.sunshine,
+    backgroundColor: Palette.actionPrimary,
   },
   featureActionText: {
-    color: Palette.plum,
+    color: Palette.textPrimary,
     fontSize: 10,
     fontWeight: '900',
   },
   featureActionArrow: {
-    color: Palette.plum,
+    color: Palette.textPrimary,
     fontSize: 17,
     fontWeight: '900',
   },
@@ -814,7 +900,7 @@ const styles = StyleSheet.create({
     width: 134,
     height: 134,
     borderWidth: 1,
-    borderColor: 'rgba(255,248,233,0.24)',
+    borderColor: Palette.surfaceMint,
     borderRadius: 67,
   },
   featureSun: {
@@ -824,7 +910,7 @@ const styles = StyleSheet.create({
     width: 43,
     height: 43,
     borderRadius: 22,
-    backgroundColor: Palette.sunshine,
+    backgroundColor: Palette.canvas,
   },
   featureLeafOne: {
     position: 'absolute',
@@ -834,7 +920,7 @@ const styles = StyleSheet.create({
     height: 57,
     borderTopLeftRadius: 35,
     borderBottomRightRadius: 35,
-    backgroundColor: Palette.garden,
+    backgroundColor: Palette.surfaceMint,
     transform: [{ rotate: '-25deg' }],
   },
   featureLeafTwo: {
@@ -845,7 +931,7 @@ const styles = StyleSheet.create({
     height: 48,
     borderTopRightRadius: 30,
     borderBottomLeftRadius: 30,
-    backgroundColor: Palette.coral,
+    backgroundColor: Palette.accentLavender,
     transform: [{ rotate: '23deg' }],
   },
   featureBook: {
@@ -853,9 +939,9 @@ const styles = StyleSheet.create({
     height: 51,
     borderRadius: 8,
     transform: [{ rotate: '-8deg' }],
-    backgroundColor: '#FFF8E9',
+    backgroundColor: Palette.canvas,
     borderBottomWidth: 4,
-    borderColor: '#D1B579',
+    borderColor: Palette.borderStrong,
   },
   featureBookSpine: {
     position: 'absolute',
@@ -863,7 +949,7 @@ const styles = StyleSheet.create({
     top: 3,
     width: 1,
     height: 42,
-    backgroundColor: '#D1B579',
+    backgroundColor: Palette.borderStrong,
   },
   featureBookPage: {
     position: 'absolute',
@@ -871,7 +957,7 @@ const styles = StyleSheet.create({
     top: 14,
     width: 15,
     height: 1,
-    backgroundColor: '#B9AA8B',
+    backgroundColor: Palette.borderStrong,
   },
   questCard: {
     flexDirection: 'row',
@@ -880,7 +966,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     paddingHorizontal: 15,
     borderRadius: 22,
-    backgroundColor: '#FFF0CA',
+    backgroundColor: Palette.surfaceSky,
   },
   questMark: {
     width: 43,
@@ -888,19 +974,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 16,
-    backgroundColor: '#FFF8E9',
+    backgroundColor: Palette.surface,
   },
   questSpark: {
     width: 14,
     height: 14,
     borderWidth: 3,
     borderRadius: 4,
-    borderColor: Palette.coral,
+    borderColor: Palette.accentBlue,
     transform: [{ rotate: '45deg' }],
   },
   questCopy: { flex: 1, minWidth: 0 },
   questKicker: {
-    color: '#8B744A',
+    color: Palette.textSecondary,
     fontSize: 8,
     lineHeight: 12,
     fontWeight: '900',
@@ -908,14 +994,14 @@ const styles = StyleSheet.create({
   },
   questTitle: {
     marginTop: 2,
-    color: Palette.plum,
+    color: Palette.textPrimary,
     fontSize: 15,
     lineHeight: 20,
     fontWeight: '900',
   },
   questBody: {
     marginTop: 2,
-    color: '#756C5B',
+    color: Palette.textSecondary,
     fontSize: 10,
     lineHeight: 15,
   },
@@ -925,10 +1011,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 12,
-    backgroundColor: '#E7E9D9',
+    backgroundColor: Palette.surface,
   },
   questArrowGlyph: {
-    color: Palette.garden,
+    color: Palette.brandPrimary,
     fontSize: 18,
     fontWeight: '800',
   },
@@ -940,26 +1026,26 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     padding: 20,
     borderRadius: 25,
-    backgroundColor: '#DFF0E6',
+    backgroundColor: Palette.surfaceMint,
   },
   journeyText: { flex: 1, minWidth: 0 },
   journeyKicker: {
     marginBottom: 7,
-    color: '#638279',
+    color: Palette.brandPrimary,
     fontSize: 8,
     lineHeight: 12,
     fontWeight: '900',
     letterSpacing: 1,
   },
   journeyTitle: {
-    color: Palette.plum,
+    color: Palette.textPrimary,
     fontSize: 20,
     lineHeight: 24,
     fontWeight: '900',
   },
   journeyBody: {
     marginTop: 7,
-    color: '#59746A',
+    color: Palette.textSecondary,
     fontSize: 11,
     lineHeight: 17,
   },
@@ -969,15 +1055,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 20,
-    backgroundColor: '#C7DDD0',
+    backgroundColor: Palette.surface,
   },
   journeyBadgeInner: {
     width: 22,
     height: 22,
     borderWidth: 5,
-    borderColor: Palette.garden,
+    borderColor: Palette.brandPrimary,
     borderRadius: 11,
-    backgroundColor: '#DFF0E6',
+    backgroundColor: Palette.surfaceMint,
   },
   pathRow: {
     flexDirection: 'row',
@@ -988,18 +1074,18 @@ const styles = StyleSheet.create({
     width: 23,
     height: 23,
     borderWidth: 2,
-    borderColor: '#A6C2B0',
+    borderColor: Palette.brandPrimary,
     borderRadius: 9,
-    backgroundColor: Palette.white,
+    backgroundColor: Palette.surface,
   },
   pathNodeFilled: {
-    borderColor: Palette.garden,
-    backgroundColor: Palette.garden,
+    borderColor: Palette.brandPrimary,
+    backgroundColor: Palette.brandPrimary,
   },
   pathLine: {
     width: 23,
     height: 1,
-    backgroundColor: '#A6C2B0',
+    backgroundColor: Palette.brandPrimary,
   },
   parentNote: {
     flexDirection: 'row',
@@ -1010,7 +1096,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Palette.border,
     borderRadius: 20,
-    backgroundColor: '#FFFDF7',
+    backgroundColor: Palette.canvasSecondary,
   },
   parentMark: {
     width: 39,
@@ -1018,31 +1104,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 15,
-    backgroundColor: '#E8F4E9',
+    backgroundColor: Palette.surfaceMint,
   },
   parentMarkCenter: {
     width: 14,
     height: 14,
     borderRadius: 7,
-    backgroundColor: Palette.garden,
+    backgroundColor: Palette.brandPrimary,
     borderWidth: 4,
-    borderColor: '#FFFDF7',
+    borderColor: Palette.surfaceMint,
   },
   parentCopy: { flex: 1, minWidth: 0 },
   parentTitle: {
-    color: Palette.plum,
+    color: Palette.textPrimary,
     fontSize: 12,
     lineHeight: 17,
     fontWeight: '900',
   },
   parentBody: {
     marginTop: 3,
-    color: Palette.muted,
+    color: Palette.textSecondary,
     fontSize: 9,
     lineHeight: 14,
   },
   parentMonogram: {
-    color: '#A6B5A3',
+    color: Palette.textSecondary,
     fontSize: 9,
     fontWeight: '900',
   },
@@ -1056,15 +1142,18 @@ const styles = StyleSheet.create({
     height: 2,
     marginBottom: 8,
     borderRadius: 2,
-    backgroundColor: Palette.sunshine,
+    backgroundColor: Palette.borderStrong,
   },
   footerText: {
-    color: Palette.muted,
+    color: Palette.textSecondary,
     fontSize: 8,
     lineHeight: 13,
     textAlign: 'center',
   },
   pressed: {
     opacity: 0.78,
+  },
+  actionPressed: {
+    backgroundColor: Palette.actionPressed,
   },
 });

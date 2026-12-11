@@ -1,12 +1,19 @@
 import { useState } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { AvatarSelector } from '@/components/design/avatar-selector';
+import { AgeStepper } from '@/components/design/age-stepper';
+import { AvatarChoiceCards } from '@/components/design/avatar-selector';
 import { InputField } from '@/components/design/input-field';
 import { PrimaryButton } from '@/components/design/primary-button';
 import { ThemedText } from '@/components/themed-text';
 import { Palette } from '@/constants/theme';
-import type { AvatarId, ChildProfile, ProfileInput } from '@/types/journey';
+import {
+  MIN_CHILD_AGE,
+  type AvatarId,
+  type ChildProfile,
+  type ProfileInput,
+  type SelectableAvatarId,
+} from '@/types/journey';
 
 type ProfileEditorProps = {
   initialProfile?: ChildProfile;
@@ -14,12 +21,19 @@ type ProfileEditorProps = {
   onSave: (input: ProfileInput) => Promise<void>;
 };
 
-const AGE_OPTIONS = Array.from({ length: 9 }, (_, index) => index + 4);
+function selectableAvatar(avatar: AvatarId | undefined): SelectableAvatarId | null {
+  return avatar === 'boy' || avatar === 'girl' ? avatar : null;
+}
 
 export function ProfileEditor({ initialProfile, saveLabel, onSave }: ProfileEditorProps) {
   const [displayName, setDisplayName] = useState(initialProfile?.displayName ?? '');
-  const [age, setAge] = useState(initialProfile?.age ?? 4);
-  const [avatarId, setAvatarId] = useState<AvatarId>(initialProfile?.avatarId ?? 'moon');
+  const [age, setAge] = useState(initialProfile?.age ?? MIN_CHILD_AGE);
+  // A parent must pick an avatar for a new profile. A profile saved by an earlier version keeps
+  // its old avatar unless the parent chooses one of the two new ones.
+  const [avatarId, setAvatarId] = useState<SelectableAvatarId | null>(
+    selectableAvatar(initialProfile?.avatarId),
+  );
+  const legacyAvatar = selectableAvatar(initialProfile?.avatarId) ? null : initialProfile?.avatarId;
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -33,10 +47,15 @@ export function ProfileEditor({ initialProfile, saveLabel, onSave }: ProfileEdit
       setError('Use a display name of 24 characters or fewer.');
       return;
     }
+    const chosenAvatar = avatarId ?? legacyAvatar;
+    if (!chosenAvatar) {
+      setError('Choose an avatar to continue.');
+      return;
+    }
     setSaving(true);
     setError('');
     try {
-      await onSave({ displayName: trimmedName, age, avatarId });
+      await onSave({ displayName: trimmedName, age, avatarId: chosenAvatar });
     } catch (saveError) {
       setError(
         saveError instanceof Error ? saveError.message : 'This child profile could not be saved.',
@@ -48,12 +67,6 @@ export function ProfileEditor({ initialProfile, saveLabel, onSave }: ProfileEdit
 
   return (
     <View style={styles.form}>
-      <Image
-        source={require('../../assets/images/story-garden-wide.jpg')}
-        resizeMode="cover"
-        accessibilityLabel="The Story Garden treehouse"
-        style={styles.gardenImage}
-      />
       <InputField
         autoCapitalize="words"
         autoComplete="off"
@@ -69,36 +82,28 @@ export function ProfileEditor({ initialProfile, saveLabel, onSave }: ProfileEdit
 
       <View style={styles.fieldGroup}>
         <ThemedText type="smallBold" style={styles.fieldLabel}>
-          Choose an age
+          Age
         </ThemedText>
-        <View style={styles.ageOptions} accessibilityRole="radiogroup">
-          {AGE_OPTIONS.map((option) => {
-            const selected = age === option;
-            return (
-              <Pressable
-                key={option}
-                accessibilityRole="radio"
-                accessibilityLabel={`Age ${option}`}
-                accessibilityState={{ checked: selected }}
-                onPress={() => setAge(option)}
-                style={[styles.ageOption, selected && styles.ageOptionSelected]}>
-                <ThemedText style={[styles.ageText, selected && styles.ageTextSelected]}>
-                  {option}
-                </ThemedText>
-              </Pressable>
-            );
-          })}
-        </View>
+        <AgeStepper
+          value={age}
+          onChange={(next) => {
+            setAge(next);
+            setError('');
+          }}
+        />
       </View>
 
       <View style={styles.fieldGroup}>
         <ThemedText type="smallBold" style={styles.fieldLabel}>
-          Choose a decorative avatar
+          Choose an avatar
         </ThemedText>
-        <AvatarSelector selected={avatarId} onSelect={setAvatarId} />
-        <ThemedText type="small" style={styles.helperText}>
-          These are patterns and objects, not portraits.
-        </ThemedText>
+        <AvatarChoiceCards
+          selected={avatarId}
+          onSelect={(next) => {
+            setAvatarId(next);
+            setError('');
+          }}
+        />
       </View>
 
       {error ? (
@@ -118,52 +123,14 @@ const styles = StyleSheet.create({
   form: {
     gap: 22,
   },
-  gardenImage: {
-    width: '100%',
-    height: 132,
-    borderRadius: 24,
-    borderWidth: 4,
-    borderColor: Palette.white,
-  },
   fieldGroup: {
     gap: 10,
   },
   fieldLabel: {
-    color: Palette.ocean,
-  },
-  ageOptions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  ageOption: {
-    minWidth: 46,
-    minHeight: 46,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: Palette.border,
-    borderRadius: 15,
-    backgroundColor: Palette.white,
-  },
-  ageOptionSelected: {
-    borderColor: Palette.teal,
-    backgroundColor: Palette.sunshine,
-  },
-  ageText: {
-    color: Palette.ocean,
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  ageTextSelected: {
-    fontWeight: '900',
-  },
-  helperText: {
-    color: Palette.muted,
-    fontSize: 11,
+    color: Palette.textPrimary,
   },
   error: {
-    color: '#9D3E40',
+    color: Palette.feedbackErrorText,
     fontSize: 13,
     lineHeight: 19,
   },

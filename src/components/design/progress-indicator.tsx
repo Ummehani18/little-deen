@@ -44,19 +44,19 @@ const styles = StyleSheet.create({
   container: {
     gap: 12,
     borderRadius: 22,
-    backgroundColor: Palette.mint,
+    backgroundColor: Palette.surfaceMint,
     padding: 18,
   },
   copy: {
     gap: 5,
   },
   title: {
-    color: Palette.plum,
+    color: Palette.textPrimary,
     fontSize: 17,
     fontWeight: '800',
   },
   description: {
-    color: Palette.muted,
+    color: Palette.textSecondary,
     fontSize: 12,
     lineHeight: 18,
   },
@@ -64,11 +64,11 @@ const styles = StyleSheet.create({
     height: 10,
     overflow: 'hidden',
     borderRadius: 5,
-    backgroundColor: '#C9DDB6',
+    backgroundColor: Palette.surface,
   },
   fill: {
     height: '100%',
     borderRadius: 5,
-    backgroundColor: Palette.garden,
+    backgroundColor: Palette.brandPrimary,
   },
 });

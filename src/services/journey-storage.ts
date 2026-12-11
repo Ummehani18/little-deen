@@ -19,7 +19,17 @@ export const DEMO_JOURNEY_OWNER = {
 
 const LEGACY_DEMO_STORAGE_KEY = 'little-deen:journey:v1';
 const GOOGLE_STORAGE_PREFIX = 'little-deen:journey:v2:google:';
-const AVATAR_IDS = new Set<AvatarId>(['moon', 'star', 'lantern', 'book', 'garden', 'arch']);
+const AVATAR_IDS = new Set<AvatarId>([
+  'boy',
+  'girl',
+  // Saved by earlier versions of the app.
+  'moon',
+  'star',
+  'lantern',
+  'book',
+  'garden',
+  'arch',
+]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

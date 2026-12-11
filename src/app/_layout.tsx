@@ -10,6 +10,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 
+import { Palette } from '@/constants/theme';
 import { JourneyProvider, useJourney } from '@/providers/journey-provider';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
@@ -55,7 +56,7 @@ function RootNavigator() {
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#FFF7E8' } }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Palette.canvas } }}>
         <Stack.Screen name="index" />
         <Stack.Protected guard={status === 'ready' && !journey.session}>
           <Stack.Screen name="(auth)" />

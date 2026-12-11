@@ -43,9 +43,9 @@ export function PrimaryButton({
         style,
       ]}>
       {loading ? (
-        <ActivityIndicator color={Palette.plum} />
+        <ActivityIndicator color={Palette.textOnAction} />
       ) : (
-        <ThemedText style={styles.label}>{children}</ThemedText>
+        <ThemedText style={[styles.label, disabled && styles.disabledLabel]}>{children}</ThemedText>
       )}
     </Pressable>
   );
@@ -55,23 +55,26 @@ const styles = StyleSheet.create({
   button: {
     minHeight: 52,
     borderRadius: 18,
-    backgroundColor: Palette.teal,
+    backgroundColor: Palette.actionPrimary,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 22,
     paddingVertical: 12,
   },
   label: {
-    color: Palette.cream,
+    color: Palette.textOnAction,
     fontSize: 16,
     fontWeight: '800',
     textAlign: 'center',
   },
   disabled: {
-    opacity: 0.55,
+    backgroundColor: Palette.actionDisabled,
+  },
+  disabledLabel: {
+    color: Palette.textSecondary,
   },
   pressed: {
-    opacity: 0.82,
+    backgroundColor: Palette.actionPressed,
     transform: [{ scale: 0.99 }],
   },
 });

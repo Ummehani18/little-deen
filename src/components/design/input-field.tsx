@@ -39,8 +39,8 @@ export function InputField({
           {...inputProps}
           accessibilityLabel={accessibilityLabel ?? label}
           accessibilityHint={error || helperText}
-          placeholderTextColor="#91889C"
-          selectionColor={Palette.garden}
+          placeholderTextColor={Palette.textPlaceholder}
+          selectionColor={Palette.brandPrimary}
           style={[styles.input, style]}
         />
         {trailingAction}
@@ -63,38 +63,38 @@ const styles = StyleSheet.create({
     gap: 7,
   },
   label: {
-    color: Palette.plum,
+    color: Palette.textPrimary,
   },
   inputFrame: {
     minHeight: 54,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1.5,
-    borderColor: Palette.border,
+    borderColor: Palette.borderInput,
     borderRadius: 16,
-    backgroundColor: Palette.white,
-    shadowColor: Palette.ocean,
+    backgroundColor: Palette.surface,
+    shadowColor: Palette.textPrimary,
     shadowOpacity: 0.03,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 3 },
     paddingHorizontal: 14,
   },
   inputError: {
-    borderColor: Palette.coral,
+    borderColor: Palette.feedbackError,
   },
   input: {
     flex: 1,
     minWidth: 0,
-    color: Palette.plum,
+    color: Palette.textPrimary,
     fontFamily: Fonts.sans,
     fontSize: 16,
     paddingVertical: 12,
   },
   helperText: {
-    color: Palette.muted,
+    color: Palette.textSecondary,
   },
   errorText: {
-    color: '#A33D35',
+    color: Palette.feedbackErrorText,
     fontSize: 12,
     lineHeight: 16,
   },

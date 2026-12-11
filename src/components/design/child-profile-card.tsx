@@ -63,11 +63,11 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: Palette.border,
     borderRadius: 22,
-    backgroundColor: Palette.white,
+    backgroundColor: Palette.surface,
     padding: 11,
   },
   selected: {
-    borderColor: Palette.teal,
+    borderColor: Palette.brandPrimary,
   },
   selectArea: {
     flex: 1,
@@ -83,15 +83,15 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   name: {
-    color: Palette.ocean,
+    color: Palette.textPrimary,
     fontSize: 17,
     fontWeight: '800',
   },
   age: {
-    color: Palette.muted,
+    color: Palette.textSecondary,
   },
   arrow: {
-    color: Palette.teal,
+    color: Palette.brandPrimary,
     fontSize: 27,
     fontWeight: '700',
   },
@@ -101,10 +101,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 14,
-    backgroundColor: Palette.peach,
+    backgroundColor: Palette.canvasSecondary,
   },
   editText: {
-    color: Palette.ocean,
+    color: Palette.textPrimary,
   },
   pressed: {
     opacity: 0.75,

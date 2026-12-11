@@ -4,14 +4,28 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Palette } from '@/constants/theme';
 
 type DecorativeBackgroundProps = PropsWithChildren<{
+  /** `parent` uses the Soft Sand background of the parent area. */
+  variant?: 'child' | 'parent';
+  /** The large pale circle in the top-right corner. Turned off on the child Home screen. */
+  showSun?: boolean;
   style?: StyleProp<ViewStyle>;
 }>;
 
-export function DecorativeBackground({ children, style }: DecorativeBackgroundProps) {
+export function DecorativeBackground({
+  children,
+  variant = 'child',
+  showSun = true,
+  style,
+}: DecorativeBackgroundProps) {
   return (
-    <View style={[styles.container, style]}>
+    <View
+      style={[
+        styles.container,
+        variant === 'parent' && styles.parentContainer,
+        style,
+      ]}>
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <View style={styles.sun} />
+        {showSun ? <View style={styles.sun} /> : null}
         <View style={styles.starOne} />
         <View style={styles.starTwo} />
         <View style={styles.gardenBand} />
@@ -25,8 +39,11 @@ export function DecorativeBackground({ children, style }: DecorativeBackgroundPr
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Palette.cream,
+    backgroundColor: Palette.canvas,
     overflow: 'hidden',
+  },
+  parentContainer: {
+    backgroundColor: Palette.canvasSecondary,
   },
   sun: {
     position: 'absolute',
@@ -35,8 +52,8 @@ const styles = StyleSheet.create({
     width: 160,
     height: 160,
     borderRadius: 80,
-    backgroundColor: Palette.sunshine,
-    opacity: 0.16,
+    backgroundColor: Palette.canvasAlternate,
+    opacity: 0.7,
   },
   starOne: {
     position: 'absolute',
@@ -45,7 +62,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: Palette.coral,
+    backgroundColor: Palette.accentLavender,
   },
   starTwo: {
     position: 'absolute',
@@ -54,7 +71,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: Palette.sky,
+    backgroundColor: Palette.accentBlue,
   },
   gardenBand: {
     position: 'absolute',
@@ -63,7 +80,7 @@ const styles = StyleSheet.create({
     bottom: -90,
     height: 190,
     borderRadius: 140,
-    backgroundColor: Palette.mint,
+    backgroundColor: Palette.surfaceMint,
     opacity: 0.65,
   },
   gardenBandBack: {
@@ -73,7 +90,7 @@ const styles = StyleSheet.create({
     bottom: -118,
     height: 190,
     borderRadius: 140,
-    backgroundColor: Palette.garden,
-    opacity: 0.12,
+    backgroundColor: Palette.brandPrimary,
+    opacity: 0.08,
   },
 });

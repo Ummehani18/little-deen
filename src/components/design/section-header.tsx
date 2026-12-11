@@ -32,19 +32,19 @@ const styles = StyleSheet.create({
     gap: 7,
   },
   eyebrow: {
-    color: Palette.teal,
+    color: Palette.brandPrimary,
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 1.2,
   },
   title: {
-    color: Palette.ocean,
+    color: Palette.textPrimary,
     fontSize: 29,
     lineHeight: 36,
     fontWeight: '800',
   },
   description: {
-    color: Palette.muted,
+    color: Palette.textSecondary,
     lineHeight: 21,
   },
 });

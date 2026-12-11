@@ -131,32 +131,32 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: Palette.border,
     borderRadius: 22,
-    backgroundColor: Palette.white,
+    backgroundColor: Palette.surface,
     padding: 12,
   },
   profileCardSelected: {
-    borderColor: Palette.teal,
+    borderColor: Palette.brandPrimary,
   },
   profileCopy: {
     flex: 1,
   },
   profileName: {
-    color: Palette.ocean,
+    color: Palette.textPrimary,
     fontSize: 17,
     fontWeight: '800',
   },
   profileAge: {
-    color: Palette.muted,
+    color: Palette.textSecondary,
   },
   profileStatus: {
-    color: Palette.teal,
+    color: Palette.brandPrimary,
     fontSize: 12,
   },
   error: {
-    color: '#9D3E40',
+    color: Palette.feedbackErrorText,
   },
   demoNote: {
-    color: Palette.muted,
+    color: Palette.textSecondary,
     fontSize: 12,
     lineHeight: 18,
     textAlign: 'center',

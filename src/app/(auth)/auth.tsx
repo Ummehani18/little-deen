@@ -1,11 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { router, type Href } from 'expo-router';
-import { Image, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { GoogleSignInButton } from '@/components/auth/google-sign-in-button';
+import { BrandMark } from '@/components/brand/brand-mark';
 import { DecorativeBackground } from '@/components/design/decorative-background';
-import { PrimaryButton } from '@/components/design/primary-button';
-import { SectionHeader } from '@/components/design/section-header';
 import { ThemedText } from '@/components/themed-text';
 import { Palette } from '@/constants/theme';
 import { useJourney } from '@/providers/journey-provider';
@@ -24,6 +23,14 @@ export default function ParentAuthScreen() {
   const [demoLoading, setDemoLoading] = useState(false);
   const [message, setMessage] = useState('');
   const googleConfigured = authService.googleConfigured();
+  const busy = googleLoading || demoLoading;
+
+  useEffect(() => {
+    if (__DEV__ && !googleConfigured) {
+      // Technical setup detail for developers only. People using the app never see it.
+      console.warn(authService.googleConfigurationMessage());
+    }
+  }, [googleConfigured]);
 
   async function handleGoogleSignIn() {
     setGoogleLoading(true);
@@ -60,49 +67,41 @@ export default function ParentAuthScreen() {
   }
 
   return (
-    <DecorativeBackground>
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled">
+    <DecorativeBackground variant="parent">
+      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <View style={styles.content}>
           <View style={styles.logoRow}>
-            <View style={styles.logoMark}>
-              <View style={styles.logoCrescent} />
-              <View style={styles.logoCutout} />
-            </View>
+            <BrandMark size={44} />
             <ThemedText style={styles.logoText}>Little Deen</ThemedText>
           </View>
-          <Image
-            source={require('../../assets/images/storybook-garden-wide.jpg')}
-            resizeMode="cover"
-            accessibilityLabel="A quiet storybook garden"
-            style={styles.heroImage}
-          />
 
           <View style={styles.card}>
-            <SectionHeader
-              eyebrow="PARENT SPACE"
-              title="A gentle start for your family"
-              description="Parents sign in and manage family profiles. Children use separate learning spaces without needing an account."
-            />
+            <View style={styles.heading}>
+              <ThemedText style={styles.eyebrow}>PARENT SPACE</ThemedText>
+              <ThemedText type="subtitle" style={styles.title}>
+                {"Bismillah, let's begin"}
+              </ThemedText>
+              <ThemedText type="small" style={styles.subtitle}>
+                Sign in and set up profiles for your little ones. No child account needed.
+              </ThemedText>
+            </View>
 
-            <View style={styles.googleArea}>
+            <View style={styles.actions}>
               <GoogleSignInButton
-                disabled={!googleConfigured || googleLoading || demoLoading}
+                disabled={!googleConfigured || busy}
                 loading={googleLoading}
                 onPress={handleGoogleSignIn}
-                style={styles.googleButton}
               />
               {!googleConfigured ? (
-                <ThemedText type="small" style={styles.setupNote}>
-                  {authService.googleConfigurationMessage()}
+                <ThemedText type="small" style={styles.note}>
+                  {"Google sign-in isn't available yet. Try demo mode."}
                 </ThemedText>
-              ) : (
-                <ThemedText type="small" style={styles.providerNote}>
-                  Google verifies the parent sign-in on this device. Profiles stay local and are
-                  not backed up or synced.
+              ) : null}
+              {message ? (
+                <ThemedText accessibilityRole="alert" style={styles.error}>
+                  {message}
                 </ThemedText>
-              )}
+              ) : null}
             </View>
 
             <View style={styles.divider}>
@@ -113,29 +112,21 @@ export default function ParentAuthScreen() {
               <View style={styles.dividerLine} />
             </View>
 
-            <View style={styles.demoPanel}>
-              <ThemedText style={styles.demoTitle}>Try demo parent mode</ThemedText>
-              <ThemedText type="small" style={styles.demoBody}>
-                Demo mode is separate from Google sign-in. It stores child profiles on this device
-                only and does not verify a parent account.
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Try demo mode"
+              accessibilityState={{ disabled: googleLoading || demoLoading, busy: demoLoading }}
+              disabled={busy}
+              onPress={handleDemoMode}
+              style={({ pressed }) => [styles.demoButton, pressed && styles.demoPressed]}>
+              <ThemedText style={styles.demoText}>
+                {demoLoading ? 'Starting…' : 'Try demo mode'}
               </ThemedText>
-              <PrimaryButton
-                disabled={googleLoading}
-                loading={demoLoading}
-                onPress={handleDemoMode}>
-                Continue in demo mode
-              </PrimaryButton>
-            </View>
-
-            {message ? (
-              <ThemedText accessibilityRole="alert" style={styles.message}>
-                {message}
-              </ThemedText>
-            ) : null}
+            </Pressable>
           </View>
 
           <ThemedText type="small" style={styles.footer}>
-            Child profiles remain on this device. There is no cloud backup or server account.
+            Profiles stay safely on this device.
           </ThemedText>
         </View>
       </ScrollView>
@@ -149,82 +140,69 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 20,
-    paddingVertical: 24,
+    paddingVertical: 20,
   },
   content: {
     width: '100%',
-    maxWidth: 520,
-    gap: 18,
+    maxWidth: 440,
+    gap: 16,
   },
   logoRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
-    marginTop: 14,
-  },
-  heroImage: {
-    width: '100%',
-    height: 180,
-    borderRadius: 26,
-    borderWidth: 4,
-    borderColor: Palette.white,
-  },
-  logoMark: {
-    width: 38,
-    height: 38,
-    borderRadius: 14,
-    backgroundColor: Palette.ocean,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoCrescent: {
-    width: 20,
-    height: 20,
-    borderRadius: 11,
-    backgroundColor: Palette.sunshine,
-  },
-  logoCutout: {
-    position: 'absolute',
-    width: 16,
-    height: 16,
-    top: 7,
-    left: 17,
-    borderRadius: 9,
-    backgroundColor: Palette.ocean,
   },
   logoText: {
-    color: Palette.ocean,
+    color: Palette.brandPrimary,
     fontSize: 22,
     fontWeight: '900',
   },
   card: {
-    gap: 20,
+    gap: 16,
     borderRadius: 28,
-    backgroundColor: Palette.white,
+    backgroundColor: Palette.canvas,
+    borderWidth: 1,
+    borderColor: Palette.border,
     padding: 22,
-    shadowColor: Palette.plum,
+    shadowColor: Palette.textPrimary,
     shadowOpacity: 0.08,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 8 },
     elevation: 3,
   },
-  googleArea: {
-    gap: 10,
-    alignItems: 'center',
+  heading: {
+    gap: 6,
   },
-  googleButton: {
-    width: '100%',
-    minHeight: 50,
+  eyebrow: {
+    color: Palette.brandPrimary,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 1.2,
   },
-  setupNote: {
-    color: '#8A5132',
+  title: {
+    color: Palette.textPrimary,
+    fontSize: 27,
+    lineHeight: 33,
+    fontWeight: '800',
+  },
+  subtitle: {
+    color: Palette.textSecondary,
+    lineHeight: 20,
+  },
+  actions: {
+    gap: 8,
+  },
+  note: {
+    color: Palette.textSecondary,
     textAlign: 'center',
+    fontSize: 13,
     lineHeight: 18,
   },
-  providerNote: {
-    color: Palette.muted,
+  error: {
+    color: Palette.feedbackErrorText,
     textAlign: 'center',
+    fontSize: 13,
     lineHeight: 18,
   },
   divider: {
@@ -238,34 +216,27 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.border,
   },
   dividerText: {
-    color: Palette.muted,
+    color: Palette.textSecondary,
     fontSize: 11,
   },
-  demoPanel: {
-    gap: 10,
-    borderRadius: 20,
-    backgroundColor: Palette.mint,
-    padding: 16,
+  demoButton: {
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 16,
   },
-  demoTitle: {
-    color: Palette.ocean,
+  demoPressed: {
+    backgroundColor: Palette.surfaceMint,
+  },
+  demoText: {
+    color: Palette.brandPrimary,
     fontSize: 16,
     fontWeight: '800',
-  },
-  demoBody: {
-    color: Palette.muted,
-    fontSize: 12,
-    lineHeight: 18,
-  },
-  message: {
-    color: '#9D3E40',
-    fontSize: 13,
-    lineHeight: 19,
+    textAlign: 'center',
   },
   footer: {
-    color: Palette.muted,
+    color: Palette.textSecondary,
     lineHeight: 18,
     textAlign: 'center',
-    marginBottom: 12,
   },
 });

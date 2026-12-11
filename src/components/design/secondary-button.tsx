@@ -32,7 +32,7 @@ export function SecondaryButton({
         pressed && !disabled && styles.pressed,
         style,
       ]}>
-      <ThemedText style={styles.label}>{children}</ThemedText>
+      <ThemedText style={[styles.label, disabled && styles.disabledLabel]}>{children}</ThemedText>
     </Pressable>
   );
 }
@@ -41,22 +41,26 @@ const styles = StyleSheet.create({
   button: {
     minHeight: 48,
     borderWidth: 2,
-    borderColor: Palette.peach,
+    borderColor: Palette.borderStrong,
     borderRadius: 18,
-    backgroundColor: Palette.peach,
+    backgroundColor: Palette.canvasSecondary,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 18,
     paddingVertical: 10,
   },
   label: {
-    color: Palette.ocean,
+    color: Palette.textPrimary,
     fontSize: 15,
     fontWeight: '700',
     textAlign: 'center',
   },
   disabled: {
-    opacity: 0.55,
+    backgroundColor: Palette.actionDisabled,
+    borderColor: Palette.actionDisabled,
+  },
+  disabledLabel: {
+    color: Palette.textSecondary,
   },
   pressed: {
     opacity: 0.82,

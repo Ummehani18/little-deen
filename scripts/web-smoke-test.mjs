@@ -125,9 +125,9 @@ async function checkFreshInstallRoute(browser, baseUrl) {
     if (!response?.ok()) {
       throw new Error(`Fresh install: browser navigation returned HTTP ${response?.status()}`);
     }
-    await expectText(page, 'A gentle start for your family');
+    await expectText(page, 'Bismillah');
     await expectPath(page, '/auth');
-    await expectText(page, 'Demo mode is separate from Google sign-in.');
+    await expectText(page, 'Profiles stay safely on this device.');
     console.log('PASS fresh install: splash opens first, then routes to parent authentication');
     await assertNoProblems(problems, 'Fresh install');
   } finally {
@@ -135,6 +135,129 @@ async function checkFreshInstallRoute(browser, baseUrl) {
   }
 }
 
+async function ageValue(page) {
+  return Number((await page.getByTestId('age-value').innerText()).split('\n')[0]);
+}
+
+async function setAge(page, target) {
+  while ((await ageValue(page)) < target) {
+    await page.getByRole('button', { name: 'Increase age' }).click();
+  }
+  while ((await ageValue(page)) > target) {
+    await page.getByRole('button', { name: 'Decrease age' }).click();
+  }
+}
+
+async function checkAgeStepper(page) {
+  if ((await ageValue(page)) !== 4) throw new Error('Age stepper: the default age was not 4.');
+  if (!(await page.getByRole('button', { name: 'Decrease age' }).isDisabled())) {
+    throw new Error('Age stepper: minus was enabled at age 4.');
+  }
+  await expectText(page, '4 years old');
+  for (let i = 0; i < 8; i++) await page.getByRole('button', { name: 'Increase age' }).click();
+  if ((await ageValue(page)) !== 12) throw new Error('Age stepper: the age went past 12.');
+  if (!(await page.getByRole('button', { name: 'Increase age' }).isDisabled())) {
+    throw new Error('Age stepper: plus was enabled at age 12.');
+  }
+  await setAge(page, 4);
+}
+
+/** The splash holds the finished tree for 2 seconds after the animation, then moves on. */
+async function checkSplashTiming(browser, baseUrl, reducedMotion) {
+  const context = await browser.newContext({ reducedMotion: reducedMotion ? 'reduce' : 'no-preference' });
+  const page = await context.newPage();
+  try {
+    await page.goto(baseUrl, { waitUntil: 'load', timeout: 90_000 });
+    await page.getByTestId('splash-brand-tree').waitFor({ state: 'visible', timeout: 60_000 });
+    const shown = Date.now();
+    const earliest = reducedMotion ? 1_500 : 4_500;
+    const latest = reducedMotion ? 5_000 : 9_000;
+    await delay(earliest);
+    if (new URL(page.url()).pathname !== '/') {
+      throw new Error(`Splash: moved on after less than ${earliest}ms (reduced motion: ${reducedMotion}).`);
+    }
+    await expectPath(page, '/auth');
+    const elapsed = Date.now() - shown;
+    if (elapsed > latest + 5_000) {
+      throw new Error(`Splash: took ${elapsed}ms to move on.`);
+    }
+    await expectText(page, 'Bismillah');
+    if ((await page.getByText('Preparing your family').count()) > 0) {
+      throw new Error('Splash: the old loading text is still present.');
+    }
+  } finally {
+    await context.close();
+  }
+}
+
+async function checkAuthFitsSmallScreen(browser, baseUrl) {
+  const context = await browser.newContext({ viewport: { width: 320, height: 568 } });
+  const page = await context.newPage();
+  try {
+    await page.goto(baseUrl, { waitUntil: 'load', timeout: 90_000 });
+    await expectPath(page, '/auth');
+    await expectText(page, 'Bismillah');
+    const metrics = await page.evaluate(() => ({
+      scrollHeight: Math.max(document.documentElement.scrollHeight, ...[...document.querySelectorAll('*')].map((el) => el.scrollHeight)),
+      innerHeight: window.innerHeight,
+      overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
+    }));
+    const scrollable = await page.evaluate(() => [...document.querySelectorAll('*')].some((el) => el.scrollHeight > el.clientHeight + 2 && /(auto|scroll)/.test(getComputedStyle(el).overflowY)));
+    if (metrics.overflowX) throw new Error('Sign-in at 320px: horizontal overflow.');
+    if (scrollable) throw new Error('Sign-in at 320x568: the content needs scrolling.');
+    for (const name of ['Sign in with Google', 'Try demo mode']) {
+      const box = await page.getByRole('button', { name }).boundingBox();
+      if (!box || box.y < 0 || box.y + box.height > 568 || box.x < 0 || box.x + box.width > 320) {
+        throw new Error(`Sign-in at 320x568: ${name} is clipped.`);
+      }
+    }
+    console.log('PASS sign-in at 320x568: fits without scrolling or clipping');
+  } finally {
+    await context.close();
+  }
+}
+
+async function openProfileMenuItem(page, name) {
+  await page.getByRole('button', { name: /^Profile menu for / }).click();
+  await page.getByRole('menuitem', { name }).click();
+}
+
+/** The Home header stays put while the page scrolls, and the profile menu works. */
+async function checkHomeHeaderAndMenu(page, expectedAccount) {
+  const header = page.getByTestId('home-header');
+  const before = await header.boundingBox();
+  await page.evaluate(() => {
+    for (const el of document.querySelectorAll('*')) {
+      if (el.scrollHeight > el.clientHeight + 50 && /(auto|scroll)/.test(getComputedStyle(el).overflowY)) {
+        el.scrollTop = 400;
+      }
+    }
+  });
+  await delay(400);
+  const after = await header.boundingBox();
+  if (!before || !after || Math.abs(before.y - after.y) > 1) {
+    throw new Error('Child home: the header moved when the page scrolled.');
+  }
+  await page.evaluate(() => {
+    for (const el of document.querySelectorAll('*')) el.scrollTop = 0;
+  });
+
+  await page.getByRole('button', { name: /^Profile menu for / }).click();
+  await page.getByTestId('profile-menu').waitFor({ state: 'visible' });
+  await page.mouse.click(60, 700);
+  await page.getByTestId('profile-menu').waitFor({ state: 'detached' });
+
+  await openProfileMenuItem(page, 'View profile');
+  const card = page.getByTestId('profile-card');
+  await card.waitFor({ state: 'visible' });
+  const cardText = await card.innerText();
+  if (!cardText.includes(expectedAccount)) {
+    throw new Error(`Profile card: expected "${expectedAccount}" but saw: ${cardText}`);
+  }
+  if (/token|@.*@/i.test(cardText)) throw new Error('Profile card: unexpected account details.');
+  await page.getByRole('button', { name: 'Close profile' }).click();
+  await card.waitFor({ state: 'detached' });
+}
 async function checkProtectedDeepLink(browser, baseUrl) {
   const context = await browser.newContext();
   const page = await context.newPage();
@@ -148,7 +271,7 @@ async function checkProtectedDeepLink(browser, baseUrl) {
     if (!response?.ok()) {
       throw new Error(`Protected route: browser navigation returned HTTP ${response?.status()}`);
     }
-    await expectText(page, 'A gentle start for your family');
+    await expectText(page, 'Bismillah');
     await expectPath(page, '/auth');
     if ((await page.getByText('Assalamu alaikum').count()) > 0) {
       throw new Error('Protected route: child learning screen appeared without a parent session.');
@@ -158,7 +281,7 @@ async function checkProtectedDeepLink(browser, baseUrl) {
       timeout: 90_000,
     });
     await expectPath(page, '/auth');
-    await expectText(page, 'A gentle start for your family');
+    await expectText(page, 'Bismillah');
     console.log('PASS route guards: fresh visitors cannot open parent or child routes');
     await assertNoProblems(problems, 'Protected route');
   } finally {
@@ -175,20 +298,32 @@ async function checkParentAndChildJourney(browser, baseUrl) {
     await page.goto(baseUrl, { waitUntil: 'load', timeout: 90_000 });
     await expectPath(page, '/auth');
 
-    await expectText(page, 'Google sign-in is not configured yet');
+    await expectText(page, "Google sign-in isn't available yet. Try demo mode.");
     if (!(await page.getByRole('button', { name: 'Sign in with Google' }).isDisabled())) {
       throw new Error('Parent sign-in: Google was enabled without OAuth client IDs.');
     }
-    await expectText(page, 'Demo mode is separate from Google sign-in.');
+    const authText = await page.locator('body').innerText();
+    if (/GOOGLE_|environment variable|Replit|\.env/.test(authText)) {
+      throw new Error('Parent sign-in: technical setup details were shown to the user.');
+    }
 
-    await page.getByRole('button', { name: 'Continue in demo mode' }).click();
+    await page.getByRole('button', { name: 'Try demo mode' }).click();
     await expectPath(page, '/profiles/new');
     await page.getByRole('button', { name: 'Save child profile' }).click();
     await expectText(page, 'Add a display name to continue.');
 
     await page.getByLabel('Display name').fill('Amina');
-    await page.getByRole('radio', { name: 'Age 6' }).click();
-    await page.getByRole('radio', { name: 'Moon avatar' }).click();
+    await checkAgeStepper(page);
+    await page.getByRole('button', { name: 'Save child profile' }).click();
+    await expectText(page, 'Choose an avatar to continue.');
+    await page.getByRole('radio', { name: 'Girl avatar' }).click();
+    if ((await page.getByRole('radio', { name: 'Girl avatar' }).getAttribute('aria-checked')) !== 'true') {
+      throw new Error('Profile form: the chosen avatar was not marked as selected.');
+    }
+    if ((await page.getByRole('radio', { name: 'Boy avatar' }).getAttribute('aria-checked')) !== 'false') {
+      throw new Error('Profile form: the other avatar was also marked as selected.');
+    }
+    await setAge(page, 6);
     await page.getByRole('button', { name: 'Save child profile' }).click();
     await expectPath(page, '/profiles');
     await expectText(page, 'Amina');
@@ -196,8 +331,11 @@ async function checkParentAndChildJourney(browser, baseUrl) {
     await page.getByRole('button', { name: 'Add a child profile' }).click();
     await expectPath(page, '/profiles/new');
     await page.getByLabel('Display name').fill('Yusuf');
-    await page.getByRole('radio', { name: 'Age 9' }).click();
-    await page.getByRole('radio', { name: 'Book avatar' }).click();
+    if ((await ageValue(page)) !== 4) {
+      throw new Error('Profile form: the default age was not 4.');
+    }
+    await setAge(page, 9);
+    await page.getByRole('radio', { name: 'Boy avatar' }).click();
     await page.getByRole('button', { name: 'Save child profile' }).click();
     await expectPath(page, '/profiles');
     await expectText(page, 'Amina');
@@ -226,7 +364,8 @@ async function checkParentAndChildJourney(browser, baseUrl) {
     });
     await expectPath(page, '/home');
     await expectText(page, 'Assalamu alaikum, Ami!');
-    await page.getByRole('button', { name: 'Switch child profile' }).click();
+    await checkHomeHeaderAndMenu(page, 'Demo account');
+    await openProfileMenuItem(page, 'Switch profile');
     await expectPath(page, '/switch-profile');
     if ((await page.getByRole('button', { name: /Edit/ }).count()) !== 0) {
       throw new Error('Child profile switcher: parent edit controls appeared in the child space.');
@@ -234,7 +373,7 @@ async function checkParentAndChildJourney(browser, baseUrl) {
     await page.getByRole('button', { name: 'Switch to Yusuf, age 9 profile' }).click();
     await expectPath(page, '/home');
     await expectText(page, 'Assalamu alaikum, Yusuf!');
-    await page.getByRole('button', { name: 'Switch child profile' }).click();
+    await openProfileMenuItem(page, 'Switch profile');
     await expectPath(page, '/switch-profile');
     await page.getByRole('button', { name: 'Switch to Ami, age 6 profile' }).click();
     await expectPath(page, '/home');
@@ -339,11 +478,11 @@ async function checkParentAndChildJourney(browser, baseUrl) {
     }
     console.log('PASS Home at 320px: all learning areas fit without horizontal clipping');
 
-    await page.getByRole('button', { name: 'Switch child profile' }).click();
+    await openProfileMenuItem(page, 'Switch profile');
     await expectPath(page, '/switch-profile');
     await page.getByRole('button', { name: 'End demo child session' }).click();
     await expectPath(page, '/auth');
-    await page.getByRole('button', { name: 'Continue in demo mode' }).click();
+    await page.getByRole('button', { name: 'Try demo mode' }).click();
     await expectPath(page, '/profiles');
     await page.getByRole('button', { name: 'Edit Yusuf profile' }).click();
     await expectPath(page, /^\/profiles\/.+/);
@@ -414,7 +553,7 @@ const serverArgs = production
   ? [cliPath, 'serve', 'dist', '--port', String(port)]
   : [cliPath, 'start', '--web', '--host', 'localhost', '--port', String(port)];
 // The smoke test checks the signed-out flow without contacting Google, so it
-// runs with the Google client IDs blanked and expects the "not configured" note.
+// runs with the Google client IDs blanked and expects the "isn't available" note.
 // Metro's transform cache does not account for these values, so the test server
 // gets its own temporary cache directory. This keeps the dev workflow's cache
 // (which holds the real client IDs) separate from the test's blanked IDs.
@@ -424,6 +563,10 @@ const testEnv = {
   GOOGLE_WEB_CLIENT_ID: '',
   GOOGLE_IOS_CLIENT_ID: '',
   TMPDIR: testTmpDir,
+  // Windows ignores TMPDIR, so set the variables Node reads there as well. Without this the
+  // test server would share Metro's cache with a dev server that has real client IDs.
+  TEMP: testTmpDir,
+  TMP: testTmpDir,
 };
 const server = spawn(process.execPath, serverArgs, {
   env: { ...testEnv, BROWSER: 'none', CI: '1' },
@@ -445,7 +588,7 @@ try {
   if (
     !serverResponse.ok ||
     !serverHtml.toLowerCase().includes('little deen') ||
-    !serverHtml.includes('Preparing your family')
+    serverHtml.includes('Preparing your family')
   ) {
     throw new Error('Expo web server did not render the Little Deen entry screen.');
   }
@@ -456,6 +599,11 @@ try {
   });
 
   await checkFreshInstallRoute(browser, baseUrl);
+  await checkSplashTiming(browser, baseUrl, false);
+  console.log('PASS splash: finished tree is held for 2 seconds, then routing continues');
+  await checkSplashTiming(browser, baseUrl, true);
+  console.log('PASS splash (reduced motion): finished tree shown at once, same 2 second hold');
+  await checkAuthFitsSmallScreen(browser, baseUrl);
   await checkProtectedDeepLink(browser, baseUrl);
   await checkParentAndChildJourney(browser, baseUrl);
 } catch (error) {
