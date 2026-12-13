@@ -63,7 +63,7 @@ Planned but **not implemented yet**: a Java 21 / Spring Boot REST API with Postg
 
 - **Google Sign-In is configured but not yet verified with a real account.** The web flow reaches Google's account screen, but no complete sign-in has been tested on web or Android.
 - **Child profiles are stored locally only.** They are not cloud-synced or backed up, and they are lost if the app data is cleared.
-- **There is no production backend.** The app works without any server.
+- **The only server is the Little Deen Quran API** (a Cloudflare Worker) that supplies Surah text and the Saheeh International translation. Everything else works without a server.
 - **The Android APK in use is an EAS development build**, which loads JavaScript from a running development server. There is no release or store build yet.
 - Expo Go cannot run Google sign-in, because it lacks the native auth module. Use the development build.
 
@@ -85,6 +85,20 @@ Google sign-in reads these environment variables when the app config loads. They
 | `GOOGLE_IOS_CLIENT_ID` | iOS sign-in |
 
 Without them, the sign-in screen shows a "not configured" note, and demo mode still works. Metro caches the app config, so restart with `npx expo start --clear` after changing them.
+
+### Quran content
+
+Surah Learning loads the Juz Amma list, the Uthmani Arabic and the Saheeh International translation (resource ID 20) from the Little Deen Quran API:
+
+| Variable | Default |
+|---|---|
+| `EXPO_PUBLIC_QURAN_API_BASE_URL` | `https://little-deen-quran-api.ummehani01072002.workers.dev` |
+
+Leave it unset to use the production Worker. To use a Worker running on your computer (`wrangler dev`), set it to that address, for example `http://192.168.1.20:8787`; plain `http` is accepted only for local network addresses. See `.env.example`. Expo inlines `EXPO_PUBLIC_*` values into the JavaScript bundle, so restart with `--clear` after changing it.
+
+The Worker holds the Quran Foundation client ID and secret. Never put them in this app, in `.env` files or in any `EXPO_PUBLIC_*` variable.
+
+For the **web** app, the browser only accepts the Worker's answers if the page's origin is listed in the Worker's `ALLOWED_ORIGINS` setting (for example `http://localhost:8081` for local development). Android and iOS are not affected.
 
 ### Connecting the Android development build
 

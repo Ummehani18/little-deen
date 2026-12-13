@@ -76,7 +76,7 @@ export function LittleDeenSplash({
   });
 
   return (
-    <DecorativeBackground>
+    <DecorativeBackground variant="sprout">
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>

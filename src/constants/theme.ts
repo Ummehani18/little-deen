@@ -50,6 +50,15 @@ export const Palette = {
   // Achievement only
   achievement: '#FFC83D',
 
+  /**
+   * Earthy bark brown for the bottom navigation. textOnBark on barkBrown is 7.8:1,
+   * textOnBarkMuted on barkBrown is 5.6:1, and textOnBark on barkBrownLight is 5.1:1.
+   */
+  barkBrown: '#6B4A2E',
+  barkBrownLight: '#8A6646',
+  textOnBark: '#FFFDF7',
+  textOnBarkMuted: '#E3D8C2',
+
   // Text
   textPrimary: '#2B2A3A',
   textSecondary: '#5B5B70',
@@ -101,7 +110,13 @@ export const FeedbackColors = {
 
 /** Background and accent for each screen. Gradients are limited to the Tasbeeh Bird scene. */
 export const ScreenColors = {
-  home: { background: Palette.canvas, accent: Palette.brandPrimary, action: Palette.actionPrimary },
+  /**
+   * Sprout Land: the soft green of the garden band, used as the full background of the child
+   * Home screen and the splash screen only. brandPrimary on it is 4.5:1, textSecondary is 5.7:1
+   * and textPrimary is 12.1:1.
+   */
+  sproutLand: { background: Palette.surfaceMint },
+  home: { background: Palette.surfaceMint, accent: Palette.brandPrimary, action: Palette.actionPrimary },
   guessThePlace: { background: Palette.canvasAlternate, accent: Palette.accentBlue },
   wordJumble: { background: Palette.surfaceLavender, accent: Palette.accentLavender },
   storyGarden: { background: Palette.surfaceLavender, accent: Palette.accentLavender },
@@ -109,6 +124,15 @@ export const ScreenColors = {
   duaCorner: { background: Palette.canvas, accent: Palette.canvasSecondary, accentStrong: Palette.brandPrimary },
   badges: { background: Palette.canvas, accent: Palette.achievement },
   parent: { background: Palette.canvasSecondary, accent: Palette.brandPrimary },
+} as const;
+
+/** The bottom navigation, on native and on web. Components read these instead of hex values. */
+export const TabBarColors = {
+  background: Palette.barkBrown,
+  border: Palette.barkBrownLight,
+  activeBackground: Palette.barkBrownLight,
+  activeText: Palette.textOnBark,
+  inactiveText: Palette.textOnBarkMuted,
 } as const;
 
 export const SceneColors = {

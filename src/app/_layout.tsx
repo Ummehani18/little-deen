@@ -12,6 +12,7 @@ import { useEffect } from 'react';
 
 import { Palette } from '@/constants/theme';
 import { JourneyProvider, useJourney } from '@/providers/journey-provider';
+import { ProgressProvider } from '@/providers/progress-provider';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -39,7 +40,9 @@ export default function RootLayout() {
 
   return (
     <JourneyProvider>
-      <RootNavigator />
+      <ProgressProvider>
+        <RootNavigator />
+      </ProgressProvider>
     </JourneyProvider>
   );
 }
@@ -66,6 +69,9 @@ function RootNavigator() {
         </Stack.Protected>
         <Stack.Protected guard={status === 'ready' && hasSelectedProfile}>
           <Stack.Screen name="(child)" />
+          <Stack.Screen name="learn" />
+          <Stack.Screen name="azkar" />
+          <Stack.Screen name="surah" />
           <Stack.Screen name="switch-profile" />
         </Stack.Protected>
       </Stack>

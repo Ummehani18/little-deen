@@ -10,13 +10,12 @@ import type { ComponentRef, Ref } from 'react';
 import { Pressable, View, StyleSheet, useWindowDimensions } from 'react-native';
 
 import { BrandMark } from '@/components/brand/brand-mark';
-import { MaxContentWidth, Palette, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Spacing, TabBarColors } from '@/constants/theme';
 
 import { ThemedText } from './themed-text';
-import { ThemedView } from './themed-view';
 
 export default function AppTabs() {
-  const compact = useWindowDimensions().width < 420;
+  const compact = useWindowDimensions().width < 560;
   return (
     <Tabs>
       <TabSlot style={{ height: '100%' }} />
@@ -25,8 +24,11 @@ export default function AppTabs() {
           <TabTrigger name="home" href="/home" asChild>
             <TabButton>Home</TabButton>
           </TabTrigger>
-          <TabTrigger name="explore" href="/explore" asChild>
-            <TabButton>Explore</TabButton>
+          <TabTrigger name="achievements" href="/achievements" asChild>
+            <TabButton>Achievements</TabButton>
+          </TabTrigger>
+          <TabTrigger name="parent-dashboard" href="/parent-dashboard" asChild>
+            <TabButton>Parent Dashboard</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>
@@ -35,20 +37,19 @@ export default function AppTabs() {
 }
 
 export function TabButton({ children, isFocused, ref, ...props }: TabTriggerSlotProps) {
+  const compact = useWindowDimensions().width < 560;
   return (
     <Pressable
       {...props}
       ref={ref as unknown as Ref<ComponentRef<typeof Pressable>>}
-      style={({ pressed }) => pressed && styles.pressed}>
-      <ThemedView
-        type={isFocused ? 'backgroundSelected' : 'backgroundElement'}
-        style={styles.tabButtonView}>
+      style={({ pressed }) => [compact && styles.compactTabPressable, pressed && styles.pressed]}>
+      <View style={[styles.tabButtonView, isFocused && styles.tabButtonActive, compact && styles.compactTabButtonView]}>
         <ThemedText
           type="smallBold"
-          themeColor={isFocused ? 'text' : 'textSecondary'}>
+          style={[styles.tabText, isFocused && styles.tabTextActive, compact && styles.compactTabText]}>
           {children}
         </ThemedText>
-      </ThemedView>
+      </View>
     </Pressable>
   );
 }
@@ -56,9 +57,7 @@ export function TabButton({ children, isFocused, ref, ...props }: TabTriggerSlot
 export function CustomTabList({ compact = false, ...props }: TabListProps & { compact?: boolean }) {
   return (
     <View {...props} style={[styles.tabListContainer, compact && styles.compactTabList]}>
-      <ThemedView
-        type="backgroundElement"
-        style={[styles.innerContainer, compact && styles.compactInnerContainer]}>
+      <View style={[styles.innerContainer, compact && styles.compactInnerContainer]}>
         {!compact ? (
           <View style={styles.brandLockup}>
             <BrandMark size={32} />
@@ -70,7 +69,7 @@ export function CustomTabList({ compact = false, ...props }: TabListProps & { co
         ) : null}
 
         {props.children}
-      </ThemedView>
+      </View>
     </View>
   );
 }
@@ -97,9 +96,9 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     maxWidth: MaxContentWidth,
     borderWidth: 1,
-    borderColor: Palette.border,
-    backgroundColor: Palette.canvas,
-    shadowColor: Palette.textPrimary,
+    borderColor: TabBarColors.border,
+    backgroundColor: TabBarColors.background,
+    shadowColor: TabBarColors.background,
     shadowOpacity: 0.14,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 8 },
@@ -113,7 +112,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
   },
   brandText: {
-    color: Palette.textPrimary,
+    color: TabBarColors.activeText,
     lineHeight: 18,
   },
   brandLockup: {
@@ -123,7 +122,7 @@ const styles = StyleSheet.create({
     marginRight: 'auto',
   },
   brandCaption: {
-    color: Palette.textSecondary,
+    color: TabBarColors.inactiveText,
     fontSize: 7,
     lineHeight: 10,
     letterSpacing: 1,
@@ -131,6 +130,27 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.7,
+  },
+  compactTabPressable: {
+    flexShrink: 1,
+  },
+  compactTabButtonView: {
+    paddingHorizontal: 8,
+    alignItems: 'center',
+  },
+  compactTabText: {
+    fontSize: 12,
+    lineHeight: 16,
+    textAlign: 'center',
+  },
+  tabText: {
+    color: TabBarColors.inactiveText,
+  },
+  tabTextActive: {
+    color: TabBarColors.activeText,
+  },
+  tabButtonActive: {
+    backgroundColor: TabBarColors.activeBackground,
   },
   tabButtonView: {
     paddingVertical: Spacing.one,

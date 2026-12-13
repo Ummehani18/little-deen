@@ -1,22 +1,16 @@
 import { NativeTabs } from 'expo-router/native-tabs';
-import { useColorScheme } from 'react-native';
 
-import { Colors, NightPalette, Palette } from '@/constants/theme';
+import { TabBarColors } from '@/constants/theme';
 
 export default function AppTabs() {
-  const scheme = useColorScheme();
-  const isDark = scheme === 'dark';
-  const colors = Colors[isDark ? 'dark' : 'light'];
-  const selectedColor = isDark ? NightPalette.primary : Palette.brandPrimary;
-
   return (
     <NativeTabs
-      backgroundColor={colors.background}
-      indicatorColor={colors.backgroundSelected}
-      iconColor={{ default: colors.textSecondary, selected: selectedColor }}
+      backgroundColor={TabBarColors.background}
+      indicatorColor={TabBarColors.activeBackground}
+      iconColor={{ default: TabBarColors.inactiveText, selected: TabBarColors.activeText }}
       labelStyle={{
-        default: { color: colors.textSecondary },
-        selected: { color: selectedColor },
+        default: { color: TabBarColors.inactiveText },
+        selected: { color: TabBarColors.activeText },
       }}>
       <NativeTabs.Trigger name="home">
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
@@ -26,10 +20,18 @@ export default function AppTabs() {
         />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="explore">
-        <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
+      <NativeTabs.Trigger name="achievements">
+        <NativeTabs.Trigger.Label>Achievements</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/explore.png')}
+          src={require('@/assets/images/tabIcons/achievements.png')}
+          renderingMode="template"
+        />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="parent-dashboard">
+        <NativeTabs.Trigger.Label>Parent Dashboard</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          src={require('@/assets/images/tabIcons/parent.png')}
           renderingMode="template"
         />
       </NativeTabs.Trigger>

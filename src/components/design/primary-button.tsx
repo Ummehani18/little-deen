@@ -17,6 +17,9 @@ type PrimaryButtonProps = PropsWithChildren<{
   loading?: boolean;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** `brand` is the warm bark brown used in Quran Learning. The default is the orange action colour. */
+  tone?: 'action' | 'brand';
+  testID?: string;
 }>;
 
 export function PrimaryButton({
@@ -26,8 +29,11 @@ export function PrimaryButton({
   loading = false,
   accessibilityLabel,
   style,
+  tone = 'action',
+  testID,
 }: PrimaryButtonProps) {
   const unavailable = disabled || loading;
+  const brand = tone === 'brand';
 
   return (
     <Pressable
@@ -36,16 +42,18 @@ export function PrimaryButton({
       accessibilityState={{ disabled: unavailable, busy: loading }}
       disabled={unavailable}
       onPress={onPress}
+      testID={testID}
       style={({ pressed }) => [
         styles.button,
+        brand && styles.brand,
         unavailable && styles.disabled,
-        pressed && !unavailable && styles.pressed,
+        pressed && !unavailable && (brand ? styles.brandPressed : styles.pressed),
         style,
       ]}>
       {loading ? (
-        <ActivityIndicator color={Palette.textOnAction} />
+        <ActivityIndicator color={brand ? Palette.textOnBark : Palette.textOnAction} />
       ) : (
-        <ThemedText style={[styles.label, disabled && styles.disabledLabel]}>{children}</ThemedText>
+        <ThemedText style={[styles.label, brand && styles.brandLabel, disabled && styles.disabledLabel]}>{children}</ThemedText>
       )}
     </Pressable>
   );
@@ -67,6 +75,10 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     textAlign: 'center',
   },
+  // textOnBark on barkBrown is 7.8:1; on barkBrownLight (pressed) 5.1:1.
+  brand: { backgroundColor: Palette.barkBrown },
+  brandLabel: { color: Palette.textOnBark },
+  brandPressed: { backgroundColor: Palette.barkBrownLight, transform: [{ scale: 0.99 }] },
   disabled: {
     backgroundColor: Palette.actionDisabled,
   },

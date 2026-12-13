@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from 'react';
-import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
 import { Palette } from '@/constants/theme';
 
@@ -10,6 +10,8 @@ type SecondaryButtonProps = PropsWithChildren<{
   disabled?: boolean;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** Optional label style, for compact rows of buttons. */
+  labelStyle?: StyleProp<TextStyle>;
 }>;
 
 export function SecondaryButton({
@@ -18,6 +20,7 @@ export function SecondaryButton({
   disabled = false,
   accessibilityLabel,
   style,
+  labelStyle,
 }: SecondaryButtonProps) {
   return (
     <Pressable
@@ -32,7 +35,7 @@ export function SecondaryButton({
         pressed && !disabled && styles.pressed,
         style,
       ]}>
-      <ThemedText style={[styles.label, disabled && styles.disabledLabel]}>{children}</ThemedText>
+      <ThemedText style={[styles.label, labelStyle, disabled && styles.disabledLabel]}>{children}</ThemedText>
     </Pressable>
   );
 }

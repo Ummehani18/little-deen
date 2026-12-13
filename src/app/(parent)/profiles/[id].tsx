@@ -11,10 +11,12 @@ import { SectionHeader } from '@/components/design/section-header';
 import { ThemedText } from '@/components/themed-text';
 import { Palette } from '@/constants/theme';
 import { useJourney } from '@/providers/journey-provider';
+import { useProgress } from '@/providers/progress-provider';
 
 export default function EditProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { journey, updateProfile, deleteProfile } = useJourney();
+  const { deleteChildProgress } = useProgress();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState(false);
@@ -32,6 +34,7 @@ export default function EditProfileScreen() {
     setError('');
     try {
       await deleteProfile(profile.id);
+      await deleteChildProgress(profile.id);
       setConfirmDelete(false);
       router.replace('/profiles' as Href);
     } catch (deleteError) {
