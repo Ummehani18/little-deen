@@ -53,7 +53,7 @@ const HOME_CARDS = [
   {
     id: 'azkar',
     title: 'Daily Azkar',
-    description: 'Morning, evening, after salah and bedtime.',
+    description: 'Morning, evening and bedtime.',
     href: '/azkar',
     tint: Palette.surfaceMint,
     image: require('../assets/images/home/azkar.webp'),
@@ -192,6 +192,8 @@ export function ChildHome({ profile }: ChildHomeProps) {
                 <PrimaryButton
                   accessibilityLabel="Start learning"
                   onPress={() => router.push('/learn' as Href)}
+                  tone="brand"
+                  testID="home-start-learning"
                   style={styles.welcomeAction}>
                   Start learning
                 </PrimaryButton>

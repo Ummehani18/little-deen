@@ -1,18 +1,36 @@
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { AzkarSession } from '@/components/azkar/azkar-session';
 import { DatesBadge } from '@/components/progress/dates-badge';
 import { ScreenShell } from '@/components/screen/screen-shell';
 import { ThemedText } from '@/components/themed-text';
 import { Palette } from '@/constants/theme';
 import { getAzkarCategory, getAzkarItems, type AzkarCategoryId } from '@/content/azkar';
+import { categoryForRoute } from '@/content/azkar-content';
+import { AZKAR } from '@/content/azkar-data';
 import { useProgress } from '@/providers/progress-provider';
 import { toDateKey } from '@/services/progress/date-keys';
 
 export default function AzkarListScreen() {
   const { category: categoryParam } = useLocalSearchParams<{ category: string }>();
   const category = getAzkarCategory(String(categoryParam));
+  const content = categoryForRoute(AZKAR, String(categoryParam));
   const { progress } = useProgress();
+
+  // Morning, Evening and Before Sleep come from azkar.json: one dua at a time.
+  if (category && content) {
+    return (
+      <ScreenShell
+        title={content.title}
+        eyebrow="DAILY AZKAR"
+        backHref={'/azkar' as Href}
+        trailing={<DatesBadge />}
+        testID="azkar-session-page">
+        <AzkarSession key={content.id} category={content} routeId={category.id} />
+      </ScreenShell>
+    );
+  }
 
   if (!category) {
     return (

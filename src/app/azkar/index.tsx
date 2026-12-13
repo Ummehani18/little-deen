@@ -6,7 +6,9 @@ import { DatesBadge } from '@/components/progress/dates-badge';
 import { ScreenShell } from '@/components/screen/screen-shell';
 import { ThemedText } from '@/components/themed-text';
 import { Palette } from '@/constants/theme';
-import { AZKAR_CATEGORIES, getAzkarItems } from '@/content/azkar';
+import { VISIBLE_AZKAR_CATEGORIES, getAzkarItems } from '@/content/azkar';
+import { categoryForRoute } from '@/content/azkar-content';
+import { AZKAR } from '@/content/azkar-data';
 
 export default function AzkarCategoriesScreen() {
   return (
@@ -18,14 +20,15 @@ export default function AzkarCategoriesScreen() {
       trailing={<DatesBadge />}
       testID="azkar-page">
       <View style={styles.list}>
-        {AZKAR_CATEGORIES.map((category) => {
-          const count = getAzkarItems(category.id).length;
+        {VISIBLE_AZKAR_CATEGORIES.map((category) => {
+          // The JSON content when the category has it; otherwise the older item list.
+          const count = categoryForRoute(AZKAR, category.id)?.duas.length ?? getAzkarItems(category.id).length;
           return (
             <Pressable
               key={category.id}
               testID={`azkar-category-${category.id}`}
               accessibilityRole="button"
-              accessibilityLabel={`${category.title}. ${count === 0 ? 'Content coming soon.' : `${count} Azkar.`}`}
+              accessibilityLabel={`${category.title}. ${count === 0 ? 'Content coming soon.' : `${count} duas.`}`}
               onPress={() => router.push(`/azkar/${category.id}` as Href)}
               style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
               <CategoryArt category={category.id} size={72} testID={`azkar-category-art-${category.id}`} />
@@ -33,7 +36,7 @@ export default function AzkarCategoriesScreen() {
                 <ThemedText style={styles.title}>{category.title}</ThemedText>
                 <ThemedText style={styles.description}>{category.description}</ThemedText>
                 <ThemedText style={styles.count}>
-                  {count === 0 ? 'Content coming soon' : `${count} Azkar`}
+                  {count === 0 ? 'Content coming soon' : `${count} duas`}
                 </ThemedText>
               </View>
               <ThemedText aria-hidden style={styles.arrow}>

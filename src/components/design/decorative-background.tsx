@@ -30,8 +30,6 @@ export function DecorativeBackground({
       ]}>
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         {showSun ? <View style={styles.sun} /> : null}
-        <View style={styles.starOne} />
-        <View style={styles.starTwo} />
         {variant === 'sprout' ? null : <View style={styles.gardenBand} />}
         <View style={styles.gardenBandBack} />
       </View>
@@ -61,24 +59,6 @@ const styles = StyleSheet.create({
     borderRadius: 80,
     backgroundColor: Palette.canvasAlternate,
     opacity: 0.7,
-  },
-  starOne: {
-    position: 'absolute',
-    top: 168,
-    right: 30,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: Palette.accentLavender,
-  },
-  starTwo: {
-    position: 'absolute',
-    top: 205,
-    right: 80,
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: Palette.accentBlue,
   },
   gardenBand: {
     position: 'absolute',

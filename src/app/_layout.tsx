@@ -9,6 +9,8 @@ import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Palette } from '@/constants/theme';
 import { JourneyProvider, useJourney } from '@/providers/journey-provider';
@@ -39,11 +41,14 @@ export default function RootLayout() {
   }, [fontError, fontsLoaded]);
 
   return (
-    <JourneyProvider>
-      <ProgressProvider>
-        <RootNavigator />
-      </ProgressProvider>
-    </JourneyProvider>
+    // Needed for drag gestures (the Arrange Pictures in Order activity) on Android and iOS.
+    <GestureHandlerRootView style={styles.root}>
+      <JourneyProvider>
+        <ProgressProvider>
+          <RootNavigator />
+        </ProgressProvider>
+      </JourneyProvider>
+    </GestureHandlerRootView>
   );
 }
 
@@ -78,3 +83,5 @@ function RootNavigator() {
     </ThemeProvider>
   );
 }
+
+const styles = StyleSheet.create({ root: { flex: 1 } });

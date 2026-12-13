@@ -17,6 +17,13 @@ import type {
  *
  * This file has no React Native imports so the logic tests can run it in Node.
  */
+/**
+ * Quran verses outside Juz Amma whose recitation may be played, because a Daily Azkar dua is that
+ * verse. Only the recitation is allowed: no text is loaded for them. Add a verse here only when a
+ * dua in `azkar.json` is exactly that verse.
+ */
+export const AZKAR_RECITATION_AYAHS: ReadonlySet<string> = new Set(['2:255']);
+
 export const DEFAULT_QURAN_API_BASE_URL = 'https://little-deen-quran-api.ummehani01072002.workers.dev';
 /** Saheeh International, the only translation the app shows. */
 export const SAHEEH_INTERNATIONAL_ID = 20;
@@ -404,10 +411,11 @@ export function createQuranApiClient(options: {
     getReciters: () => once('reciters', async () => parseRecitersResponse(await getJson('/api/quran/reciters'))),
     getAyahAudioUrl: (surah, ayah, reciterId) => {
       const known = JUZ_AMMA.find((entry) => entry.number === surah);
-      if (!known || !Number.isInteger(ayah) || ayah < 1 || ayah > known.ayahCount || !isPositiveInt(reciterId)) {
+      const verseKey = `${surah}:${ayah}`;
+      const inJuzAmma = Boolean(known) && Number.isInteger(ayah) && ayah >= 1 && ayah <= known!.ayahCount;
+      if ((!inJuzAmma && !AZKAR_RECITATION_AYAHS.has(verseKey)) || !isPositiveInt(reciterId)) {
         return Promise.reject(new QuranApiError('invalid', `There is no ayah ${surah}:${ayah}.`));
       }
-      const verseKey = `${surah}:${ayah}`;
       return once(`audio:${reciterId}:${verseKey}`, async () =>
         parseVerseAudioResponse(
           await getJson(`/api/quran/verses/${encodeURIComponent(verseKey)}/audio?reciter=${reciterId}`),

@@ -53,7 +53,10 @@ export function DailyReport({ progress, dateKey, today }: DailyReportProps) {
         <Row label="Repetitions counted" value={String(repetitions)} testID="report-azkar-repetitions" />
         {day.dhikrSessions.map((session) => (
           <ThemedText key={session.id} type="small" style={styles.detail}>
-            • {session.title}: {session.repetitions} of {session.target} {session.completed ? '✓' : '(not finished)'}
+            • {session.title}:{' '}
+            {session.target > 0
+              ? `${session.repetitions} of ${session.target} ${session.completed ? '✓' : '(not finished)'}`
+              : `${session.repetitions} ${session.repetitions === 1 ? 'time' : 'times'}`}
           </ThemedText>
         ))}
       </Section>

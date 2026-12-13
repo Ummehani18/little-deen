@@ -351,9 +351,42 @@ async function checkSplashTiming(browser, baseUrl, reducedMotion) {
     if ((await page.getByText('Preparing your family').count()) > 0) {
       throw new Error('Splash: the old loading text is still present.');
     }
+    if (!reducedMotion) {
+      // Back on the splash once more: no large circle and no small dots behind the tree.
+      await page.goto(baseUrl, { waitUntil: 'load', timeout: 90_000 });
+      await page.getByTestId('splash-brand-tree').waitFor({ state: 'visible', timeout: 60_000 });
+      const decor = await decorations(page);
+      if (decor.dots.length || decor.suns.length) throw new Error(`Splash: background decorations remain ${JSON.stringify(decor)}.`);
+      const tree = await page.getByTestId('splash-brand-tree').boundingBox();
+      if (!tree || tree.width < 150) throw new Error('Splash: the logo tree is missing or shrunk.');
+      if ((await page.getByText('Little Deen', { exact: true }).count()) === 0) throw new Error('Splash: the brand name is missing.');
+    }
   } finally {
     await context.close();
   }
+}
+
+/**
+ * Background decorations on the page: small dots (absolute circles up to 10 px) and the large
+ * pale "sun" circle (160 px). Interactive elements and illustrations are not counted.
+ */
+async function decorations(page) {
+  return page.evaluate(() => {
+    const dots = [];
+    const suns = [];
+    for (const element of document.querySelectorAll('div')) {
+      if (element.offsetParent === null && getComputedStyle(element).position !== 'fixed') continue;
+      const style = getComputedStyle(element);
+      if (style.position !== 'absolute' || element.childElementCount > 0) continue;
+      const box = element.getBoundingClientRect();
+      const round = parseFloat(style.borderTopLeftRadius) >= box.width / 2 - 0.5;
+      const filled = style.backgroundColor !== 'rgba(0, 0, 0, 0)' && style.backgroundImage === 'none';
+      if (!round || !filled || element.closest('[role="button"], [role="img"], [data-testid*="scene"], [data-testid*="tree"]')) continue;
+      if (box.width <= 10 && box.height <= 10) dots.push(`${Math.round(box.width)}px ${style.backgroundColor}`);
+      if (Math.abs(box.width - 160) < 1 && Math.abs(box.height - 160) < 1) suns.push(style.backgroundColor);
+    }
+    return { dots, suns };
+  });
 }
 
 async function checkAuthFitsSmallScreen(browser, baseUrl) {
@@ -776,15 +809,158 @@ async function sceneCount(page) {
   return Number((await visibleTestId(page, 'dhikr-count').innerText()).split('/')[0].trim());
 }
 
-/** Morning and Evening scenes driven only by accepted recognition events. */
-async function checkRecognitionScenes(page, baseUrl) {
-  await page.evaluate(() => localStorage.setItem('ld-fake-recognizer', '1'));
-  const open = async (category, item) => {
+/** Opens one Dhikr practice screen in-app. The category lists now show the JSON session screen,
+ * so the fixture practice screens are reached by in-app navigation to their route. */
+async function openAzkarItem(page, baseUrl, category, item) {
+  await gotoHome(page, baseUrl);
+  await page.evaluate((path) => {
+    window.history.pushState({}, '', path);
+    window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+  }, `/azkar/${category}/${item}`);
+  await expectPath(page, `/azkar/${category}/${item}`);
+}
+
+/** The JSON-driven Daily Azkar session: counter, garden, per-dua counts, speech, widths. */
+async function checkAzkarSession(page, baseUrl) {
+  const original = page.viewportSize();
+  const openSession = async (category = 'morning') => {
     await gotoHome(page, baseUrl);
     await page.getByTestId('home-card-azkar').click();
     await page.getByTestId(`azkar-category-${category}`).click();
-    await page.getByTestId(`azkar-item-${item}`).click();
+    await visibleTestId(page, 'azkar-session').waitFor({ state: 'visible' });
   };
+  const text = async (id) => (await visibleTestId(page, id).innerText()).trim();
+  const birdX = async () => (await visibleTestId(page, 'garden-bird').boundingBox()).x;
+
+  await openSession();
+  if (!(await text('azkar-position')).includes('Dua 1 of 9')) throw new Error(`Azkar session: expected "Dua 1 of 9", saw "${await text('azkar-position')}".`);
+  if (await page.getByText(/of 10/).locator('visible=true').count()) throw new Error('Azkar session: a false "of 10" is shown.');
+  // Dua 1 is Quran text: shown with its reference. The device voice is never offered for any Arabic.
+  await visibleTestId(page, 'dua-arabic').waitFor({ state: 'visible' });
+  if (await page.locator('[data-testid^="tts-dua"]').count()) throw new Error('Azkar session: a device-voice control is still offered.');
+  if (!(await text('dua-reference')).includes('2:255')) throw new Error('Azkar session: the Ayatul Kursi reference is missing.');
+  // The English meaning is hidden until asked for, and is never read aloud.
+  const toggle = visibleTestId(page, 'dua-translation-toggle');
+  if (!(await toggle.innerText()).includes('Show translation')) throw new Error('Azkar session: the toggle should say "Show translation".');
+  if (await page.getByTestId('dua-translation').locator('visible=true').count()) throw new Error('Azkar session: the translation is visible by default.');
+  await toggle.click();
+  await visibleTestId(page, 'dua-translation').waitFor({ state: 'visible' });
+  if (!(await text('dua-translation')).includes('no god worthy of worship')) throw new Error('Azkar session: the translation did not appear.');
+  if (!(await toggle.innerText()).includes('Hide translation')) throw new Error('Azkar session: the toggle should now say "Hide translation".');
+  await toggle.click();
+  await page.getByTestId('dua-translation').waitFor({ state: 'detached' });
+  if (await page.getByText(/Read .* aloud|Replay|Repeat/).locator('visible=true').count()) throw new Error('Azkar session: the old Read / Replay controls remain.');
+
+  // One Listen / Stop button plays the real recitation of Ayatul Kursi (2:255) and nothing else.
+  const listen = visibleTestId(page, 'dua-listen');
+  const label = async () => (await visibleTestId(page, 'dua-listen-label').innerText()).trim();
+  const media = () => page.evaluate(() => ({ ...window.__ldMedia, sources: [...window.__ldMedia.sources] }));
+  if ((await label()) !== 'Listen') throw new Error('Azkar session: the button should say "Listen".');
+  const before = await media();
+  await listen.click();
+  if ((await label()) !== 'Stop') throw new Error('Azkar session: the button should say "Stop" after Listen.');
+  await page.waitForFunction((n) => window.__ldMedia.sources.length > n, before.sources.length, { timeout: 8000 });
+  const afterListen = await media();
+  if (!afterListen.sources.at(-1).includes('/7/2-255.wav')) throw new Error(`Azkar session: wrong recitation requested: ${afterListen.sources.at(-1)}`);
+  await page.waitForFunction(() => document.querySelector('[data-testid="dua-listen-label"]')?.textContent === 'Listen', null, { timeout: 8000 });
+  // Listen again plays from the beginning.
+  await listen.click();
+  await page.waitForFunction((n) => window.__ldMedia.sources.length > n, afterListen.sources.length, { timeout: 8000 });
+  await page.waitForFunction(() => document.querySelector('[data-testid="dua-listen-label"]')?.textContent === 'Listen', null, { timeout: 8000 });
+  // Stop ends it at once.
+  await listen.click();
+  if ((await label()) !== 'Stop') throw new Error('Azkar session: the button should say "Stop" while loading or playing.');
+  await listen.click();
+  if ((await label()) !== 'Listen') throw new Error('Azkar session: Stop did not return the button to "Listen".');
+  await page.waitForFunction(() => window.__ldMedia.active === 0, null, { timeout: 3000 });
+  if ((await speechLog(page)).log.length !== 0) throw new Error('Azkar session: the device voice spoke. It must never be used here.');
+  // Counting moves the bird toward the tree; each dua keeps its own count.
+  const x0 = await birdX();
+  const counter = visibleTestId(page, 'azkar-counter');
+  for (let i = 0; i < 3; i++) await counter.click();
+  if ((await text('azkar-count')) !== '3') throw new Error('Azkar session: three taps should count 3.');
+  await delay(900);
+  const x3 = await birdX();
+  if (Math.abs(x3 - x0) < 4) throw new Error(`Azkar session: the bird did not move (${x0} -> ${x3}).`);
+
+  // Switching dua stops the recitation.
+  await listen.click();
+  await page.waitForFunction(() => document.querySelector('[data-testid="dua-listen-label"]')?.textContent === 'Stop', null, { timeout: 3000 });
+  await visibleTestId(page, 'azkar-next').click();
+  await visibleTestId(page, 'dua-card').waitFor({ state: 'visible' });
+  if (!(await text('azkar-position')).includes('Dua 2 of 9')) throw new Error('Azkar session: Next did not open Dua 2.');
+  if ((await text('azkar-count')) !== '0') throw new Error('Azkar session: Dua 2 should start at 0.');
+  await page.waitForFunction(() => window.__ldMedia.active === 0, null, { timeout: 3000 });
+  if ((await media()).max > 1) throw new Error('Azkar session: two recitations overlapped.');
+  // Dua 2 has no authentic recitation yet: a switched-off button and a clear note, no device voice.
+  await visibleTestId(page, 'dua-listen-disabled').waitFor({ state: 'visible' });
+  await visibleTestId(page, 'dua-listen-unavailable').waitFor({ state: 'visible' });
+  if (await page.getByTestId('dua-listen').locator('visible=true').count()) throw new Error('Azkar session: Dua 2 offers a recitation it does not have.');
+  await visibleTestId(page, 'dua-review-note').waitFor({ state: 'visible' });
+  await counter.click();
+  await page.getByRole('button', { name: 'Previous dua' }).locator('visible=true').click();
+  if ((await text('azkar-count')) !== '3') throw new Error('Azkar session: Dua 1 lost its count.');
+  await visibleTestId(page, 'azkar-next').click();
+  if ((await text('azkar-count')) !== '1') throw new Error('Azkar session: Dua 2 lost its count.');
+
+  // Reload keeps the count and the position.
+  await delay(400);
+  await openSession();
+  if (!(await text('azkar-position')).includes('Dua 2 of 9') || (await text('azkar-count')) !== '1') {
+    throw new Error('Azkar session: the count or position was not kept after reopening.');
+  }
+
+  // Reset asks first.
+  await visibleTestId(page, 'azkar-reset').click();
+  await visibleTestId(page, 'azkar-reset-confirm').waitFor({ state: 'visible' });
+  if ((await text('azkar-count')) !== '1') throw new Error('Azkar session: the count changed before the reset was confirmed.');
+  await page.getByRole('button', { name: 'Yes, reset the count' }).locator('visible=true').click();
+  if ((await text('azkar-count')) !== '0') throw new Error('Azkar session: reset did not clear the count.');
+
+  // Evening and Before Sleep are separate categories with their own counts.
+  await openSession('evening');
+  if (!(await text('azkar-position')).includes('Dua 1 of 9') || (await text('azkar-count')) !== '0') {
+    throw new Error('Azkar session: Evening should start at Dua 1 with its own count.');
+  }
+  await openSession('before-sleeping');
+  if (!(await text('azkar-position')).includes('Dua 1 of 8')) throw new Error('Azkar session: Before Sleep should have 8 duas.');
+  if (await page.getByText(/entered the morning/).locator('visible=true').count()) throw new Error('Azkar session: the morning dua is still in Before Sleep.');
+
+  // Finish state on the last dua.
+  for (let i = 0; i < 9; i++) {
+    if (await visibleTestId(page, 'azkar-finish').count()) break;
+    await visibleTestId(page, 'azkar-next').click();
+  }
+  await visibleTestId(page, 'azkar-finish').click();
+  await visibleTestId(page, 'azkar-finished').waitFor({ state: 'visible' });
+  console.log('PASS Daily Azkar session: JSON duas, honest "of 9", hidden translation toggle, one Listen/Stop button with real recitation only, counter, bird moves, per-dua counts, reload, reset confirm, finish');
+
+  for (const width of [320, 360, 390, 430, 768]) {
+    await page.setViewportSize({ width, height: width >= 768 ? 1024 : 800 });
+    await openSession();
+    await visibleTestId(page, 'garden-scene').waitFor({ state: 'visible' });
+    await noHorizontalOverflow(page, `Azkar session at ${width}px`);
+    const ys = [];
+    for (const id of ['garden-scene', 'azkar-counter', 'azkar-next', 'dua-card']) ys.push((await visibleTestId(page, id).boundingBox()).y);
+    if (!(ys[0] < ys[1] && ys[1] < ys[2] && ys[2] < ys[3])) throw new Error(`Azkar session at ${width}px: expected garden, count, Next, then the dua; saw y = ${ys.join(', ')}.`);
+    const listenButton = page.locator('[data-testid="dua-listen"], [data-testid="dua-listen-disabled"]').locator('visible=true').first();
+    await listenButton.scrollIntoViewIfNeeded();
+    if ((await listenButton.boundingBox()).width < 100) throw new Error(`Azkar session at ${width}px: the Listen button is too small.`);
+    const box = await visibleTestId(page, 'azkar-counter').boundingBox();
+    if (!box || box.x < 0 || box.x + box.width > width + 1) throw new Error(`Azkar session at ${width}px: the counter is cut off.`);
+    if (width === 320) await narrowScreenshot(page, 'azkar-session-320.png');
+  }
+  // Only Ayatul Kursi was ever requested. Clear the tally so the Surah checks start from nothing.
+  if (!quranApi.audioFiles.length || quranApi.audioFiles.some((file) => !file.endsWith('/2-255.wav'))) throw new Error(`Azkar session: unexpected recitation files ${JSON.stringify(quranApi.audioFiles)}`);
+  quranApi.audioFiles.length = 0;
+  await page.setViewportSize(original);
+  console.log('PASS Daily Azkar session: no horizontal overflow at 320, 360, 390, 430 and 768 px');
+}
+
+/** Morning and Evening scenes driven only by accepted recognition events. */
+async function checkRecognitionScenes(page, baseUrl) {
+  await page.evaluate(() => localStorage.setItem('ld-fake-recognizer', '1'));
+  const open = (category, item) => openAzkarItem(page, baseUrl, category, item);
 
   // Morning: the bird flies to the tree.
   await open('morning', 'test-dhikr');
@@ -857,8 +1033,15 @@ async function checkRecognitionScenes(page, baseUrl) {
   await page.waitForFunction(() => window.__ldRecognition?.active === false, null, { timeout: 2000 });
   console.log('PASS Evening scene: the bicycle moves left to right one equal step per accepted repetition');
 
-  // After Salah keeps its growing tree and its old voice note: no scene, no listening.
-  await open('after-salah', 'test-after-dhikr');
+  // After Salah is hidden from the list but kept, so it can be restored. Its screen still works
+  // when opened directly, with its growing tree and old voice note: no scene, no listening.
+  await gotoHome(page, baseUrl);
+  await page.evaluate(() => {
+    window.history.pushState({}, '', '/azkar/after-salah');
+    window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+  });
+  await expectPath(page, '/azkar/after-salah');
+  await visibleTestId(page, 'azkar-item-test-after-dhikr').click();
   await visibleTestId(page, 'dhikr-voice').waitFor({ state: 'visible' });
   if ((await page.getByTestId('voice-panel').locator('visible=true').count()) !== 0 || (await page.locator('[data-testid^="scene-"]').locator('visible=true').count()) !== 0) {
     throw new Error('After Salah: it should be unchanged, with no scene or voice listening.');
@@ -867,7 +1050,7 @@ async function checkRecognitionScenes(page, baseUrl) {
   await page.evaluate(() => localStorage.removeItem('ld-fake-recognizer'));
 }
 
-/** The four category cards: the right picture each, one size, no overflow. */
+/** The three visible category cards: the right picture each, one size, even spacing, no overflow. */
 async function checkAzkarCategoryCards(page, baseUrl) {
   const shots = path.join(os.tmpdir(), 'little-deen-shots');
   for (const width of [320, 360, 390, 430]) {
@@ -877,7 +1060,7 @@ async function checkAzkarCategoryCards(page, baseUrl) {
     await expectPath(page, '/azkar');
     const sources = [];
     const boxes = [];
-    for (const id of ['morning', 'evening', 'after-salah', 'before-sleeping']) {
+    for (const id of ['morning', 'evening', 'before-sleeping']) {
       const art = visibleTestId(page, `azkar-category-art-${id}`);
       await art.waitFor({ state: 'visible' });
       boxes.push(await art.boundingBox());
@@ -896,7 +1079,14 @@ async function checkAzkarCategoryCards(page, baseUrl) {
         }), `azkar/${id}`);
       if (!painted) throw new Error(`Azkar cards at ${width}px: the ${id} picture is not painted.`);
     }
-    if (new Set(sources).size !== 4) throw new Error('Azkar cards: two categories share a picture.');
+    if (new Set(sources).size !== 3) throw new Error('Azkar cards: two categories share a picture.');
+    // The three cards are evenly spaced.
+    const cards = [];
+    for (const id of ['morning', 'evening', 'before-sleeping']) cards.push(await visibleTestId(page, `azkar-category-${id}`).boundingBox());
+    const gaps = [cards[1].y - (cards[0].y + cards[0].height), cards[2].y - (cards[1].y + cards[1].height)];
+    if (Math.abs(gaps[0] - gaps[1]) > 1 || cards.some((card) => Math.abs(card.width - cards[0].width) > 1)) {
+      throw new Error(`Azkar cards at ${width}px: uneven spacing or widths ${JSON.stringify(gaps)}.`);
+    }
     if (boxes.some((box) => Math.abs(box.width - 72) > 1 || Math.abs(box.height - 72) > 1)) {
       throw new Error(`Azkar cards at ${width}px: the pictures are not all 72 × 72.`);
     }
@@ -909,7 +1099,7 @@ async function checkAzkarCategoryCards(page, baseUrl) {
   // Navigation still works from a card.
   await page.getByTestId('azkar-category-evening').click();
   await expectPath(page, /^\/azkar\/evening/);
-  console.log('PASS Azkar category cards at 320, 360, 390 and 430px: four distinct pictures, same size, no overflow');
+  console.log('PASS Azkar category cards at 320, 360, 390 and 430px: three distinct pictures, same size, even spacing, no overflow');
 }
 
 /** Missing voice on an activity, and choosing a voice in the Parent Dashboard. */
@@ -1562,6 +1752,23 @@ async function checkMvpFlows(page, baseUrl, problems) {
     await page.getByText(name, { exact: true }).first().waitFor({ state: 'visible' });
   }
 
+  // The welcome card's Start learning button is bark brown with ivory text, and still opens Learn.
+  const start = visibleTestId(page, 'home-start-learning');
+  const startLook = await start.evaluate((button) => ({
+    background: getComputedStyle(button).backgroundColor,
+    text: getComputedStyle(button.querySelector('div, span') ?? button).color,
+    height: button.getBoundingClientRect().height,
+  }));
+  if (startLook.background !== 'rgb(107, 74, 46)' || startLook.text !== 'rgb(255, 253, 247)' || startLook.height < 48) {
+    throw new Error(`Home: Start learning is not the brown button ${JSON.stringify(startLook)}.`);
+  }
+  const homeDecor = await decorations(page);
+  if (homeDecor.dots.length || homeDecor.suns.length) throw new Error(`Home: background decorations remain ${JSON.stringify(homeDecor)}.`);
+  await start.click();
+  await expectPath(page, '/learn');
+  await gotoHome(page, baseUrl);
+  console.log('PASS Home: Start learning is bark brown with ivory text and opens Learn; no background dots');
+
   // Learn hub: exactly three activities.
   await page.getByTestId('home-card-learn').click();
   await expectPath(page, '/learn');
@@ -1644,7 +1851,7 @@ async function checkMvpFlows(page, baseUrl, problems) {
   await expectPath(page, '/learn/wudu');
   if ((await page.getByTestId('tts-wudu-cards').count()) !== 0) throw new Error('Wudu: the read-all-cards control is still there.');
   if ((await page.locator('[data-testid^="speak-wudu-"]').count()) !== 0) throw new Error('Wudu: per-picture play buttons are still there.');
-  await checkInstructionsButton(page, 'Tap a card, then tap another to swap them. Put the steps in the right order.');
+  await checkInstructionsButton(page, 'Drag a picture onto another picture to swap them. Put the steps in the right order.');
   const orderBefore = await page.locator('[data-testid^="wudu-card-"]').evaluateAll((cards) => cards.map((card) => card.getAttribute('aria-label')));
   const firstTitle = orderBefore[0].replace(/^Position 1: /, '').split(',')[0];
   // Tapping a picture says only its label; tapping it again deselects it. Nothing moves.
@@ -1674,26 +1881,96 @@ async function checkMvpFlows(page, baseUrl, problems) {
     if (!found) throw new Error(`Wudu: could not read the card at ${position}: ${label}`);
     return found;
   };
+  const titles = async () => {
+    const list = [];
+    for (let position = 0; position < order.length; position++) list.push(await titleAt(position));
+    return list;
+  };
+  const onceEach = (list) => list.length === order.length && new Set(list).size === order.length && order.every((t) => list.includes(t));
+
+  // A random start: never solved, and different between sessions.
+  const starts = new Set();
+  for (let visit = 0; visit < 3; visit++) {
+    if (visit > 0) {
+      // A new session: leave and open the activity again.
+      await gotoHome(page, baseUrl);
+      await page.getByTestId('home-card-learn').click();
+      await page.getByTestId('learn-activity-wudu').click();
+      await visibleTestId(page, 'wudu-card-0').waitFor({ state: 'visible' });
+    }
+    const start = await titles();
+    if (!onceEach(start)) throw new Error(`Wudu: the start order is missing or repeats a picture ${JSON.stringify(start)}.`);
+    if (start.every((title, i) => title === order[i])) throw new Error('Wudu: the activity started already solved.');
+    starts.add(start.join('|'));
+  }
+  if (starts.size < 2) throw new Error('Wudu: the start order did not change between sessions.');
+
+  // Drag: hold a picture, move it onto another, let go. The two swap.
+  const centre = async (position) => {
+    const box = await visibleTestId(page, `wudu-card-${position}`).boundingBox();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  const drag = async (from, to, { checkTarget = false } = {}) => {
+    await visibleTestId(page, 'wudu-grid').evaluate((grid) => grid.scrollIntoView({ block: 'start' }));
+    await delay(100);
+    const a = await centre(from);
+    const b = typeof to === 'number' ? await centre(to) : to;
+    await page.mouse.move(a.x, a.y);
+    await page.mouse.down();
+    await delay(350); // longer than the 150 ms hold that picks a card up
+    await page.mouse.move(a.x + 6, a.y + 6, { steps: 3 });
+    await page.mouse.move(b.x, b.y, { steps: 14 });
+    await delay(120);
+    let targetColour = null;
+    if (checkTarget && typeof to === 'number') {
+      targetColour = await visibleTestId(page, `wudu-card-${to}`).evaluate((el) => getComputedStyle(el).borderTopStyle);
+    }
+    await page.mouse.up();
+    await delay(250);
+    return targetColour;
+  };
+  const before = await titles();
+  const targetStyle = await drag(0, 3, { checkTarget: true });
+  if (targetStyle !== 'dashed') throw new Error(`Wudu: the drop target is not highlighted while dragging (border ${targetStyle}).`);
+  const afterDrag = await titles();
+  if (afterDrag[0] !== before[3] || afterDrag[3] !== before[0] || afterDrag.some((t, i) => i !== 0 && i !== 3 && t !== before[i])) {
+    throw new Error(`Wudu: the drop did not swap the two pictures ${JSON.stringify({ before, afterDrag })}.`);
+  }
+  if (!onceEach(afterDrag)) throw new Error('Wudu: a picture went missing or repeated after a drop.');
+  const swappedColour = await visibleTestId(page, 'wudu-card-3').evaluate((el) => getComputedStyle(el).borderTopColor);
+  if (swappedColour !== 'rgb(47, 179, 109)') throw new Error(`Wudu: no confirmation after the drop (border ${swappedColour}).`);
+  // Dropping on empty space changes nothing.
+  const grid = await visibleTestId(page, 'wudu-grid').boundingBox();
+  await drag(1, { x: grid.x + grid.width / 2, y: grid.y + grid.height + 120 });
+  if (JSON.stringify(await titles()) !== JSON.stringify(afterDrag)) throw new Error('Wudu: a drop outside the pictures moved something.');
+  // A quick tap is still a tap (it reads the label), not a drag.
+  console.log('PASS Arrange Pictures drag and drop: random start each session, hold and drag swaps two pictures, target highlighted, swap confirmed, every picture once, drop outside does nothing');
+
+  // Complete the activity by dragging only.
   await page.getByRole('button', { name: 'Check Answer' }).click();
   await page.getByTestId('wudu-feedback').waitFor({ state: 'visible' });
   for (let position = 0; position < order.length; position++) {
     if ((await titleAt(position)) === order[position]) continue;
     for (let other = position + 1; other < order.length; other++) {
       if ((await titleAt(other)) === order[position]) {
-        await page.getByTestId(`wudu-card-${position}`).click();
-        await page.getByTestId(`wudu-card-${other}`).click();
+        await drag(other, position);
+        if ((await titleAt(position)) !== order[position]) throw new Error(`Wudu: dragging ${other} onto ${position} did not swap them.`);
         break;
       }
     }
   }
+  if (!onceEach(await titles())) throw new Error('Wudu: pictures were lost or repeated while arranging.');
   await page.getByRole('button', { name: 'Check Answer' }).click();
   await page.getByTestId('wudu-summary').waitFor({ state: 'visible', timeout: 15_000 });
-  console.log('PASS Learn C: Wudu cards can be arranged, checked and completed');
+  console.log('PASS Learn C: Wudu pictures can be arranged by drag and drop, checked and completed');
   await page.getByRole('button', { name: 'Back to Learn' }).click();
   await expectPath(page, '/learn');
   await page.getByTestId('learn-activity-listen').click();
   await page.getByTestId('listen-unavailable').waitFor({ state: 'visible' });
-  console.log('PASS Learn B: with no recordings supplied the activity says so and awards nothing');
+  const comingSoon = await visibleTestId(page, 'listen-page').innerText();
+  if (!comingSoon.includes('Coming Soon') || !comingSoon.includes('Fun lessons and interactive activities are on their way!')) throw new Error('Learn B: the Coming Soon message is missing.');
+  if (/recording|text-to-speech|For the team|src\/|supplied|implementation/i.test(comingSoon)) throw new Error(`Learn B: technical wording is still shown: ${comingSoon}`);
+  console.log('PASS Learn B: friendly Coming Soon screen only, no technical wording, nothing awarded');
 
   // Achievements: Dates (2 x 10), level, streak.
   await gotoHome(page, baseUrl);
@@ -1723,12 +2000,19 @@ async function checkMvpFlows(page, baseUrl, problems) {
   await expectPath(page, '/home');
   await page.getByTestId('home-card-azkar').click();
   await expectPath(page, /^\/azkar/);
-  for (const id of ['morning', 'evening', 'after-salah', 'before-sleeping']) {
+  for (const id of ['morning', 'evening', 'before-sleeping']) {
     await page.getByTestId(`azkar-category-${id}`).waitFor({ state: 'visible' });
   }
-  await page.getByTestId('azkar-category-morning').click();
-  await page.getByTestId('azkar-empty').waitFor({ state: 'visible' });
-  console.log('PASS Daily Azkar: four categories, honest empty state');
+  const categoryTitles = await page.locator('[data-testid^="azkar-category-"]:not([data-testid*="-art"])').locator('visible=true').allInnerTexts();
+  if (categoryTitles.length !== 3) throw new Error(`Daily Azkar: expected 3 categories, saw ${categoryTitles.length}.`);
+  for (const [i, title] of ['Morning Azkar', 'Evening Azkar', 'Before Sleep'].entries()) {
+    if (!categoryTitles[i]?.includes(title)) throw new Error(`Daily Azkar: category ${i + 1} should be "${title}", saw "${categoryTitles[i]}".`);
+  }
+  if ((await page.getByText(/After Salah/i).locator('visible=true').count()) !== 0) throw new Error('Daily Azkar: After Salah is still listed.');
+  const azkarDecor = await decorations(page);
+  if (azkarDecor.dots.length) throw new Error(`Daily Azkar: background dots remain ${JSON.stringify(azkarDecor.dots)}.`);
+  console.log('PASS Daily Azkar: Morning, Evening and Before Sleep only (After Salah hidden, still restorable), no background dots');
+  await checkAzkarSession(page, baseUrl);
 
   await checkQuranApiFlow(page, baseUrl, problems);
 
@@ -1882,7 +2166,7 @@ async function checkMvpFlows(page, baseUrl, problems) {
     await gotoHome(page, baseUrl);
     await page.getByTestId('home-card-azkar').click();
     await page.getByTestId('azkar-category-morning').click();
-    await page.getByTestId('azkar-empty').waitFor({ state: 'visible' });
+    await page.getByTestId('azkar-session').waitFor({ state: 'visible' });
     if ((await page.getByText('TEST', { exact: true }).count()) !== 0 || (await page.getByText('TEST ITEM').count()) !== 0) {
       throw new Error('Production leak: test Azkar text appeared in the production bundle.');
     }
@@ -1903,10 +2187,7 @@ async function checkMvpFlows(page, baseUrl, problems) {
     await gotoHome(page, baseUrl);
     return;
   }
-  await gotoHome(page, baseUrl);
-  await page.getByTestId('home-card-azkar').click();
-  await page.getByTestId('azkar-category-morning').click();
-  await page.getByTestId('azkar-item-test-dhikr').click();
+  await openAzkarItem(page, baseUrl, 'morning', 'test-dhikr');
   await page.getByTestId('test-content-banner').waitFor({ state: 'visible' });
   await narrowScreenshot(page, 'dhikr-320.png');
   const arabicControl = visibleTestId(page, 'tts-dhikr-arabic');
@@ -1934,10 +2215,7 @@ async function checkMvpFlows(page, baseUrl, problems) {
   await visibleTestId(page, 'tts-dhikr-meaning').getByRole('button', { name: /^Stop reading/ }).click();
   // A device with no Arabic voice: a clear message, and no English voice reading Arabic.
   await page.evaluate(() => localStorage.setItem('ld-fake-voices', '[\"en-GB\"]'));
-  await gotoHome(page, baseUrl);
-  await page.getByTestId('home-card-azkar').click();
-  await page.getByTestId('azkar-category-morning').click();
-  await page.getByTestId('azkar-item-test-dhikr').click();
+  await openAzkarItem(page, baseUrl, 'morning', 'test-dhikr');
   const noArabicBefore = await speechLog(page);
   await visibleTestId(page, 'tts-dhikr-arabic').getByRole('button', { name: /^Read .* aloud$/ }).click();
   await visibleTestId(page, 'tts-dhikr-arabic-message').waitFor({ state: 'visible' });
@@ -1948,17 +2226,11 @@ async function checkMvpFlows(page, baseUrl, problems) {
     throw new Error('Speech: Arabic text was spoken with a voice of another language.');
   }
   await page.evaluate(() => localStorage.removeItem('ld-fake-voices'));
-  await gotoHome(page, baseUrl);
-  await page.getByTestId('home-card-azkar').click();
-  await page.getByTestId('azkar-category-morning').click();
-  await page.getByTestId('azkar-item-test-dhikr').click();
+  await openAzkarItem(page, baseUrl, 'morning', 'test-dhikr');
   console.log('PASS TTS on Daily Azkar: label, disclaimer, four texts, no overlap, missing Arabic voice');
 
   // A Dhikr whose Arabic is Quran text: the device voice must never be offered for it.
-  await gotoHome(page, baseUrl);
-  await page.getByTestId('home-card-azkar').click();
-  await page.getByTestId('azkar-category-morning').click();
-  await page.getByTestId('azkar-item-test-quran-dhikr').click();
+  await openAzkarItem(page, baseUrl, 'morning', 'test-quran-dhikr');
   await visibleTestId(page, 'tts-dhikr-arabic-quran').waitFor({ state: 'visible' });
   if ((await page.getByTestId('tts-dhikr-arabic').locator('visible=true').count()) !== 0) {
     throw new Error('Speech: a Dhikr marked as Quran text offers device speech for its Arabic.');
@@ -1968,10 +2240,7 @@ async function checkMvpFlows(page, baseUrl, problems) {
     throw new Error('Speech: Quranic Arabic from Azkar was sent to text to speech.');
   }
   console.log('PASS TTS on Daily Azkar: Arabic marked as Quran text is never offered to the device voice');
-  await gotoHome(page, baseUrl);
-  await page.getByTestId('home-card-azkar').click();
-  await page.getByTestId('azkar-category-morning').click();
-  await page.getByTestId('azkar-item-test-dhikr').click();
+  await openAzkarItem(page, baseUrl, 'morning', 'test-dhikr');
   const counter = page.getByTestId('dhikr-count-button');
   await counter.click();
   await counter.click();

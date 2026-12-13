@@ -30,6 +30,11 @@ export type AzkarCategory = {
   id: AzkarCategoryId;
   title: string;
   description: string;
+  /**
+   * False hides the category from the Daily Azkar list. Its content, route and progress stay
+   * in place, so setting it back to true restores the category.
+   */
+  visible: boolean;
 };
 
 export type AzkarItem = {
@@ -59,11 +64,15 @@ export type AzkarItem = {
 };
 
 export const AZKAR_CATEGORIES: readonly AzkarCategory[] = [
-  { id: 'morning', title: 'Morning Azkar', description: 'Remembering Allah at the start of the day.' },
-  { id: 'evening', title: 'Evening Azkar', description: 'Remembering Allah as the day ends.' },
-  { id: 'after-salah', title: 'After Salah', description: 'Remembrance after the prayer.' },
-  { id: 'before-sleeping', title: 'Before Sleeping', description: 'Remembrance at bedtime.' },
+  { id: 'morning', title: 'Morning Azkar', description: 'Remembering Allah at the start of the day.', visible: true },
+  { id: 'evening', title: 'Evening Azkar', description: 'Remembering Allah as the day ends.', visible: true },
+  // Hidden for now; set visible to true to bring it back.
+  { id: 'after-salah', title: 'After Salah', description: 'Remembrance after the prayer.', visible: false },
+  { id: 'before-sleeping', title: 'Before Sleep', description: 'Remembrance at bedtime.', visible: true },
 ];
+
+/** The categories shown on the Daily Azkar screen, in order. */
+export const VISIBLE_AZKAR_CATEGORIES: readonly AzkarCategory[] = AZKAR_CATEGORIES.filter((category) => category.visible);
 
 /** Verified content goes here. It is intentionally empty for now. */
 export const AZKAR_CONTENT: Record<AzkarCategoryId, readonly AzkarItem[]> = {

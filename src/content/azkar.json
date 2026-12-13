@@ -1,0 +1,392 @@
+{
+  "version": 1,
+  "contentStatus": "incomplete",
+  "source": "Supplied by the Little Deen team on 13 December 2026. Text is kept exactly as supplied and has not yet been reviewed by a scholar.",
+  "expectedDuaCount": 10,
+  "openQuestions": [
+    "Only nine duas were supplied for each category; Dua 10 is missing. It has not been added.",
+    "The numbering around Duas 5 to 7 is ambiguous: Dua 6 (سُبْحَانَ ال) looks like a shortened form of Dua 5 (سُبْحَانَ اللّٰهِ وَبِحَمْدِهِ). Please confirm which entries were intended.",
+    "Dua 2 of Morning and Evening ends part-way through a word (إِلَّا ال). The rest of the Arabic was not supplied.",
+    "Dua 4's translation covers only part of the Arabic.",
+    "Evening uses the Morning wording for Dua 3 ('by You we have entered the morning'), as supplied. Please confirm. (It was removed from Before Sleep by the team.)"
+  ],
+  "categories": [
+    {
+      "id": "morning",
+      "title": "Morning Azkar",
+      "duas": [
+        {
+          "id": "morning-01",
+          "order": 1,
+          "title": "Ayatul Kursi",
+          "precedingText": "I seek the protection of Allah from the rejected Shayṭān.",
+          "arabic": "اَللّٰهُ لَآ إِلٰهَ إِلَّا هُوَ الْحَىُّ الْقَيُّوْمُ ، لَا تَأْخُذُهُۥ سِنَةٌ وَّلَا نَوْمٌ ، لَهُۥ مَا فِى السَّمٰـوٰتِ وَمَا فِى الْأَرْضِ ، مَنْ ذَا الَّذِىْ يَشْفَعُ عِنْدَهُۥ إِلَّا بِإِذْنِهِۦ ، يَعْلَمُ مَا بَيْنَ أَيْدِيْهِمْ وَمَا خَلْفَهُمْ ، وَلَا يُحِيْطُوْنَ بِشَىْءٍ مِّنْ عِلْمِهِٓ إِلَّا بِمَا شَآءَ ، وَسِعَ كُرْسِيُّهُ السَّمٰـوٰتِ وَالْأَرْضَ، وَلَا يَئُوْدُهُۥ حِفْظُهُمَا ، وَهُوَ الْعَلِىُّ الْعَظِيْمُ.",
+          "translation": "Allah, there is no god worthy of worship but He, the Ever Living, The Sustainer of all. Neither drowsiness overtakes Him nor sleep. To Him Alone belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except with His permission? He knows what is before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursī extends over the heavens and the earth, and their preservation does not tire Him. And He is the Most High, the Magnificent.",
+          "reference": "2:255",
+          "repeatTarget": null,
+          "containsQuran": true,
+          "contentStatus": "as-supplied",
+          "review": []
+        },
+        {
+          "id": "morning-02",
+          "order": 2,
+          "title": "Morning remembrance",
+          "precedingText": null,
+          "arabic": "أَصْبَحْتُ أُثْنِيْ عَلَيْكَ حَمْدًا ، وَأَشْهَدُ أَنْ لَّا إِلٰهَ إِلَّا ال",
+          "translation": "I have entered the morning praising You, and I bear witness that there is no god worthy of worship but Allah.",
+          "reference": null,
+          "repeatTarget": null,
+          "containsQuran": false,
+          "contentStatus": "needs-review",
+          "review": [
+            { "field": "arabic", "issue": "incomplete", "note": "The Arabic ends part-way through a word (إِلَّا ال). The rest was not supplied." }
+          ]
+        },
+        {
+          "id": "morning-03",
+          "order": 3,
+          "title": null,
+          "precedingText": null,
+          "arabic": "اَللّٰهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوْتُ وَإِلَيْكَ النُّشُوْرُ.",
+          "translation": "O Allah, by You we have entered the morning and by You we enter upon the evening. By You, we live and we die, and to You is the resurrection.",
+          "reference": null,
+          "repeatTarget": null,
+          "containsQuran": false,
+          "contentStatus": "as-supplied",
+          "review": []
+        },
+        {
+          "id": "morning-04",
+          "order": 4,
+          "title": null,
+          "precedingText": null,
+          "arabic": "حَسْبِيَ اللّٰهُ لَا إِلٰهَ إِلَّا هُوَ",
+          "translation": "Allah is sufficient for me.",
+          "reference": null,
+          "repeatTarget": null,
+          "containsQuran": false,
+          "contentStatus": "needs-review",
+          "review": [
+            { "field": "translation", "issue": "incomplete", "note": "The translation covers only the first part of the Arabic (حَسْبِيَ اللّٰهُ)." }
+          ]
+        },
+        {
+          "id": "morning-05",
+          "order": 5,
+          "title": null,
+          "precedingText": null,
+          "arabic": "سُبْحَانَ اللّٰهِ وَبِحَمْدِهِ.",
+          "translation": "Allah is free from all defects, and all praise is due to Him.",
+          "reference": null,
+          "repeatTarget": null,
+          "containsQuran": false,
+          "contentStatus": "as-supplied",
+          "review": []
+        },
+        {
+          "id": "morning-06",
+          "order": 6,
+          "title": null,
+          "precedingText": null,
+          "arabic": "سُبْحَانَ ال",
+          "translation": "Allah is free from all defects.",
+          "reference": null,
+          "repeatTarget": null,
+          "containsQuran": false,
+          "contentStatus": "needs-review",
+          "review": [
+            { "field": "arabic", "issue": "incomplete", "note": "The Arabic ends part-way through a word (سُبْحَانَ ال). The rest was not supplied." },
+            { "field": "order", "issue": "ambiguous", "note": "The numbering around Duas 5 to 7 is ambiguous; this may be a shortened form of Dua 5." }
+          ]
+        },
+        {
+          "id": "morning-07",
+          "order": 7,
+          "title": null,
+          "precedingText": null,
+          "arabic": "اَلْحَمْدُ لِلّٰهِ",
+          "translation": "All praise be to Allah.",
+          "reference": null,
+          "repeatTarget": null,
+          "containsQuran": false,
+          "contentStatus": "as-supplied",
+          "review": []
+        },
+        {
+          "id": "morning-08",
+          "order": 8,
+          "title": null,
+          "precedingText": null,
+          "arabic": "اَللّٰهُ أَكْبَرُ.",
+          "translation": "Allah is the Greatest.",
+          "reference": null,
+          "repeatTarget": null,
+          "containsQuran": false,
+          "contentStatus": "as-supplied",
+          "review": []
+        },
+        {
+          "id": "morning-09",
+          "order": 9,
+          "title": null,
+          "precedingText": null,
+          "arabic": "أَسْتَغْفِرُ اللّٰهَ وَأَتُوْبُ إِلَيْهِ.",
+          "translation": "I seek Allah’s forgiveness and turn to Him in repentance.",
+          "reference": null,
+          "repeatTarget": null,
+          "containsQuran": false,
+          "contentStatus": "as-supplied",
+          "review": []
+        }
+      ]
+    },
+    {
+      "id": "evening",
+      "title": "Evening Azkar",
+      "duas": [
+        {
+          "id": "evening-01",
+          "order": 1,
+          "title": "Ayatul Kursi",
+          "precedingText": "I seek the protection of Allah from the rejected Shayṭān.",
+          "arabic": "اَللّٰهُ لَآ إِلٰهَ إِلَّا هُوَ الْحَىُّ الْقَيُّوْمُ ، لَا تَأْخُذُهُۥ سِنَةٌ وَّلَا نَوْمٌ ، لَهُۥ مَا فِى السَّمٰـوٰتِ وَمَا فِى الْأَرْضِ ، مَنْ ذَا الَّذِىْ يَشْفَعُ عِنْدَهُۥ إِلَّا بِإِذْنِهِۦ ، يَعْلَمُ مَا بَيْنَ أَيْدِيْهِمْ وَمَا خَلْفَهُمْ ، وَلَا يُحِيْطُوْنَ بِشَىْءٍ مِّنْ عِلْمِهِٓ إِلَّا بِمَا شَآءَ ، وَسِعَ كُرْسِيُّهُ السَّمٰـوٰتِ وَالْأَرْضَ، وَلَا يَئُوْدُهُۥ حِفْظُهُمَا ، وَهُوَ الْعَلِىُّ الْعَظِيْمُ.",
+          "translation": "Allah, there is no god worthy of worship but He, the Ever Living, The Sustainer of all. Neither drowsiness overtakes Him nor sleep. To Him Alone belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except with His permission? He knows what is before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursī extends over the heavens and the earth, and their preservation does not tire Him. And He is the Most High, the Magnificent.",
+          "reference": "2:255",
+          "repeatTarget": null,
+          "containsQuran": true,
+          "contentStatus": "as-supplied",
+          "review": []
+        },
+        {
+          "id": "evening-02",
+          "order": 2,
+          "title": null,
+          "precedingText": null,
+          "arabic": "أَمْسَيْتُ أُثْنِيْ عَلَيْكَ حَمْدًا ، وَأَشْهَدُ أَنْ لَّا إِلٰهَ إِلَّا ال",
+          "translation": "I have entered the evening praising You, and I bear witness that there is no god worthy of worship but Allah.",
+          "reference": null,
+          "repeatTarget": null,
+          "containsQuran": false,
+          "contentStatus": "needs-review",
+          "review": [
+            { "field": "arabic", "issue": "incomplete", "note": "The Arabic ends part-way through a word (إِلَّا ال). The rest was not supplied." }
+          ]
+        },
+        {
+          "id": "evening-03",
+          "order": 3,
+          "title": null,
+          "precedingText": null,
+          "arabic": "اَللّٰهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوْتُ وَإِلَيْكَ النُّشُوْرُ.",
+          "translation": "O Allah, by You we have entered the morning and by You we enter upon the evening. By You, we live and we die, and to You is the resurrection.",
+          "reference": null,
+          "repeatTarget": null,
+          "containsQuran": false,
+          "contentStatus": "needs-review",
+          "review": [
+            { "field": "category", "issue": "confirm", "note": "This uses the Morning wording, as supplied. Please confirm it is intended for the evening." }
+          ]
+        },
+        {
+          "id": "evening-04",
+          "order": 4,
+          "title": null,
+          "precedingText": null,
+          "arabic": "حَسْبِيَ اللّٰهُ لَا إِلٰهَ إِلَّا هُوَ",
+          "translation": "Allah is sufficient for me.",
+          "reference": null,
+          "repeatTarget": null,
+          "containsQuran": false,
+          "contentStatus": "needs-review",
+          "review": [
+            { "field": "translation", "issue": "incomplete", "note": "The translation covers only the first part of the Arabic (حَسْبِيَ اللّٰهُ)." }
+          ]
+        },
+        {
+          "id": "evening-05",
+          "order": 5,
+          "title": null,
+          "precedingText": null,
+          "arabic": "سُبْحَانَ اللّٰهِ وَبِحَمْدِهِ.",
+          "translation": "Allah is free from all defects, and all praise is due to Him.",
+          "reference": null,
+          "repeatTarget": null,
+          "containsQuran": false,
+          "contentStatus": "as-supplied",
+          "review": []
+        },
+        {
+          "id": "evening-06",
+          "order": 6,
+          "title": null,
+          "precedingText": null,
+          "arabic": "سُبْحَانَ ال",
+          "translation": "Allah is free from all defects.",
+          "reference": null,
+          "repeatTarget": null,
+          "containsQuran": false,
+          "contentStatus": "needs-review",
+          "review": [
+            { "field": "arabic", "issue": "incomplete", "note": "The Arabic ends part-way through a word (سُبْحَانَ ال). The rest was not supplied." },
+            { "field": "order", "issue": "ambiguous", "note": "The numbering around Duas 5 to 7 is ambiguous; this may be a shortened form of Dua 5." }
+          ]
+        },
+        {
+          "id": "evening-07",
+          "order": 7,
+          "title": null,
+          "precedingText": null,
+          "arabic": "اَلْحَمْدُ لِلّٰهِ",
+          "translation": "All praise be to Allah.",
+          "reference": null,
+          "repeatTarget": null,
+          "containsQuran": false,
+          "contentStatus": "as-supplied",
+          "review": []
+        },
+        {
+          "id": "evening-08",
+          "order": 8,
+          "title": null,
+          "precedingText": null,
+          "arabic": "اَللّٰهُ أَكْبَرُ.",
+          "translation": "Allah is the Greatest.",
+          "reference": null,
+          "repeatTarget": null,
+          "containsQuran": false,
+          "contentStatus": "as-supplied",
+          "review": []
+        },
+        {
+          "id": "evening-09",
+          "order": 9,
+          "title": null,
+          "precedingText": null,
+          "arabic": "أَسْتَغْفِرُ اللّٰهَ وَأَتُوْبُ إِلَيْهِ.",
+          "translation": "I seek Allah’s forgiveness and turn to Him in repentance.",
+          "reference": null,
+          "repeatTarget": null,
+          "containsQuran": false,
+          "contentStatus": "as-supplied",
+          "review": []
+        }
+      ]
+    },
+    {
+      "id": "beforeSleep",
+      "title": "Before Sleep",
+      "duas": [
+        {
+          "id": "beforeSleep-01",
+          "order": 1,
+          "title": "Ayatul Kursi",
+          "precedingText": "I seek the protection of Allah from the rejected Shayṭān.",
+          "arabic": "اَللّٰهُ لَآ إِلٰهَ إِلَّا هُوَ الْحَىُّ الْقَيُّوْمُ ، لَا تَأْخُذُهُۥ سِنَةٌ وَّلَا نَوْمٌ ، لَهُۥ مَا فِى السَّمٰـوٰتِ وَمَا فِى الْأَرْضِ ، مَنْ ذَا الَّذِىْ يَشْفَعُ عِنْدَهُۥ إِلَّا بِإِذْنِهِۦ ، يَعْلَمُ مَا بَيْنَ أَيْدِيْهِمْ وَمَا خَلْفَهُمْ ، وَلَا يُحِيْطُوْنَ بِشَىْءٍ مِّنْ عِلْمِهِٓ إِلَّا بِمَا شَآءَ ، وَسِعَ كُرْسِيُّهُ السَّمٰـوٰتِ وَالْأَرْضَ، وَلَا يَئُوْدُهُۥ حِفْظُهُمَا ، وَهُوَ الْعَلِىُّ الْعَظِيْمُ.",
+          "translation": "Allah, there is no god worthy of worship but He, the Ever Living, The Sustainer of all. Neither drowsiness overtakes Him nor sleep. To Him Alone belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except with His permission? He knows what is before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursī extends over the heavens and the earth, and their preservation does not tire Him. And He is the Most High, the Magnificent.",
+          "reference": "2:255",
+          "repeatTarget": null,
+          "containsQuran": true,
+          "contentStatus": "as-supplied",
+          "review": []
+        },
+        {
+          "id": "beforeSleep-02",
+          "order": 2,
+          "title": null,
+          "precedingText": null,
+          "arabic": "اَللّٰهُمَّ بِاسْمِكَ أَمُوْتُ وَأَحْيَا",
+          "translation": "O Allah, solely in Your Name I die and I live.",
+          "reference": null,
+          "repeatTarget": null,
+          "containsQuran": false,
+          "contentStatus": "as-supplied",
+          "review": []
+        },
+        {
+          "id": "beforeSleep-04",
+          "order": 3,
+          "title": null,
+          "precedingText": null,
+          "arabic": "حَسْبِيَ اللّٰهُ لَا إِلٰهَ إِلَّا هُوَ",
+          "translation": "Allah is sufficient for me.",
+          "reference": null,
+          "repeatTarget": null,
+          "containsQuran": false,
+          "contentStatus": "needs-review",
+          "review": [
+            { "field": "translation", "issue": "incomplete", "note": "The translation covers only the first part of the Arabic (حَسْبِيَ اللّٰهُ)." }
+          ]
+        },
+        {
+          "id": "beforeSleep-05",
+          "order": 4,
+          "title": null,
+          "precedingText": null,
+          "arabic": "سُبْحَانَ اللّٰهِ وَبِحَمْدِهِ.",
+          "translation": "Allah is free from all defects, and all praise is due to Him.",
+          "reference": null,
+          "repeatTarget": null,
+          "containsQuran": false,
+          "contentStatus": "as-supplied",
+          "review": []
+        },
+        {
+          "id": "beforeSleep-06",
+          "order": 5,
+          "title": null,
+          "precedingText": null,
+          "arabic": "سُبْحَانَ ال",
+          "translation": "Allah is free from all defects.",
+          "reference": null,
+          "repeatTarget": null,
+          "containsQuran": false,
+          "contentStatus": "needs-review",
+          "review": [
+            { "field": "arabic", "issue": "incomplete", "note": "The Arabic ends part-way through a word (سُبْحَانَ ال). The rest was not supplied." },
+            { "field": "order", "issue": "ambiguous", "note": "The numbering around Duas 5 to 7 is ambiguous; this may be a shortened form of Dua 5." }
+          ]
+        },
+        {
+          "id": "beforeSleep-07",
+          "order": 6,
+          "title": null,
+          "precedingText": null,
+          "arabic": "اَلْحَمْدُ لِلّٰهِ",
+          "translation": "All praise be to Allah.",
+          "reference": null,
+          "repeatTarget": null,
+          "containsQuran": false,
+          "contentStatus": "as-supplied",
+          "review": []
+        },
+        {
+          "id": "beforeSleep-08",
+          "order": 7,
+          "title": null,
+          "precedingText": null,
+          "arabic": "اَللّٰهُ أَكْبَرُ.",
+          "translation": "Allah is the Greatest.",
+          "reference": null,
+          "repeatTarget": null,
+          "containsQuran": false,
+          "contentStatus": "as-supplied",
+          "review": []
+        },
+        {
+          "id": "beforeSleep-09",
+          "order": 8,
+          "title": null,
+          "precedingText": null,
+          "arabic": "أَسْتَغْفِرُ اللّٰهَ وَأَتُوْبُ إِلَيْهِ.",
+          "translation": "I seek Allah’s forgiveness and turn to Him in repentance.",
+          "reference": null,
+          "repeatTarget": null,
+          "containsQuran": false,
+          "contentStatus": "as-supplied",
+          "review": []
+        }
+      ]
+    }
+  ]
+}

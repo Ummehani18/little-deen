@@ -35,44 +35,25 @@ export default function ListenAndIdentifyScreen() {
   const missing = recordingsPretendedForTests() ? [] : LISTEN_WORDS.filter((word) => !word.audio);
 
   if (!support.available || missing.length > 0) {
-    return <RecordingsNeeded reason={support.available ? null : support.reason} missing={missing} />;
+    return <ComingSoon />;
   }
   return <ListenGame />;
 }
 
-function RecordingsNeeded({ reason, missing }: { reason: string | null; missing: readonly ListenWord[] }) {
+/** Shown until the activity is ready. Friendly and short: nothing here is about how it is built. */
+function ComingSoon() {
   return (
-    <ScreenShell
-      title="Listen and Identify"
-      eyebrow="LEARN"
-      description="This activity plays a real recording of each word. Text-to-speech is not used here, so the words you hear are always verified."
-      backHref="/learn"
-      trailing={<DatesBadge />}
-      speakDescription
-      testID="listen-page">
+    <ScreenShell title="Coming Soon" eyebrow="LEARN" backHref="/learn" trailing={<DatesBadge />} testID="listen-page">
       <View style={styles.notice} testID="listen-unavailable">
-        <ThemedText style={styles.noticeTitle}>This activity is not ready yet</ThemedText>
-        <ThemedText type="small" style={styles.noticeBody}>
-          It plays a real recording of each word, and those recordings still need to be supplied. No Dates
-          can be earned until they are added, so nothing is counted here.
+        <ThemedText aria-hidden style={styles.noticeIcon}>
+          ?
         </ThemedText>
-        {reason ? (
-          <ThemedText type="small" style={styles.noticeBody}>
-            {reason}
-          </ThemedText>
-        ) : null}
-        {missing.length > 0 ? (
-          <View style={styles.missing}>
-            <ThemedText style={styles.missingTitle}>Recordings needed</ThemedText>
-            {missing.map((word) => (
-              <ThemedText key={word.id} type="small" style={styles.noticeBody}>
-                • {word.label}
-              </ThemedText>
-            ))}
-          </View>
-        ) : null}
-        <ThemedText type="small" style={styles.noticeHint}>
-          For the team: add each verified recording to the project and set it in `src/content/learn.ts`.
+        <ThemedText accessibilityRole="header" style={styles.noticeTitle}>
+          Coming Soon
+        </ThemedText>
+        <ThemedText style={styles.noticeBody}>
+          Fun lessons and interactive activities are on their way! Soon, you can explore Islamic knowledge through
+          stories, quizzes, games, and little challenges.
         </ThemedText>
       </View>
       <PrimaryButton onPress={() => router.dismissTo('/learn')}>Back to Learn</PrimaryButton>
@@ -254,18 +235,17 @@ function ListenGame() {
 
 const styles = StyleSheet.create({
   notice: {
-    gap: 8,
-    padding: 18,
-    borderRadius: 22,
+    alignItems: 'center',
+    gap: 10,
+    padding: 24,
+    borderRadius: 26,
     borderWidth: 1,
     borderColor: Palette.border,
-    backgroundColor: Palette.surface,
+    backgroundColor: Palette.surfaceMint,
   },
-  noticeTitle: { color: Palette.textPrimary, fontSize: 18, fontWeight: '900' },
-  noticeBody: { color: Palette.textPrimary, lineHeight: 20 },
-  noticeHint: { color: Palette.textSecondary, lineHeight: 19 },
-  missing: { gap: 2, marginTop: 4 },
-  missingTitle: { color: Palette.brandPrimary, fontSize: 13, fontWeight: '800' },
+  noticeIcon: { fontSize: 40, lineHeight: 48 },
+  noticeTitle: { color: Palette.barkBrown, fontSize: 26, lineHeight: 32, fontWeight: '900', textAlign: 'center' },
+  noticeBody: { color: Palette.textPrimary, fontSize: 16, lineHeight: 25, textAlign: 'center' },
   progressText: { color: Palette.textSecondary, fontSize: 13, fontWeight: '700' },
   play: {
     minHeight: 96,

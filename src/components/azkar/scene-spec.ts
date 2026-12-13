@@ -46,6 +46,24 @@ export function sceneProgress(accepted: number, target: number): number {
   return Math.min(1, Math.floor(accepted) / target);
 }
 
+/**
+ * How many taps take the bird all the way to the tree when a dua has no verified repeat target.
+ * This is only a picture: it is not a number of repetitions, and reaching the tree does not mean
+ * the dua is complete.
+ */
+export const GARDEN_STEPS = 10;
+
+/**
+ * 0 to 1 for the Daily Azkar garden. With a verified target the bird reaches the tree exactly at
+ * the target. Without one it moves one GARDEN_STEPS step per tap and rests in the tree after that.
+ */
+export function gardenProgress(count: number, target: number | null): number {
+  'worklet';
+  if (!(count > 0)) return 0;
+  const steps = target !== null && target > 0 ? target : GARDEN_STEPS;
+  return Math.min(1, Math.floor(count) / steps);
+}
+
 function lerp(a: number, b: number, t: number) {
   'worklet';
   return a + (b - a) * t;

@@ -28,6 +28,14 @@ export type SpriteSheet = {
 };
 
 export const SCENE_ART: { morningBird: SpriteSheet | null; eveningRider: SpriteSheet | null } = {
-  morningBird: null,
+  // Drawn by scripts/generate-garden-bird.mjs: wings up, wings down.
+  morningBird: {
+    source: require('../../assets/images/azkar/scenes/garden-bird.webp'),
+    frameWidth: 256,
+    frameHeight: 256,
+    frames: 2,
+    columns: 2,
+    frameDurationMs: 140,
+  },
   eveningRider: null,
 };

@@ -11,6 +11,7 @@ import {
 import { AppState } from 'react-native';
 
 import { useJourney } from '@/providers/journey-provider';
+import { removeAzkarCounts } from '@/services/azkar/azkar-counts-storage';
 import { ownerKeyFor } from '@/services/owner-key';
 import { readProgress, removeProgress, writeProgress } from '@/services/progress-storage';
 import {
@@ -176,7 +177,11 @@ export function ProgressProvider({ children }: PropsWithChildren) {
   );
   const deleteChildProgress = useCallback(
     async (deletedChildId: string) => {
-      if (ownerKey) await removeProgress(ownerKey, deletedChildId);
+      if (ownerKey) {
+        await removeProgress(ownerKey, deletedChildId);
+        // The deleted child's Daily Azkar counts go too.
+        await removeAzkarCounts(ownerKey, deletedChildId);
+      }
     },
     [ownerKey],
   );
