@@ -48,7 +48,8 @@
     "eslint": "^9.39.5",
     "eslint-config-expo": "^58.0.4",
     "playwright": "^1.65.2",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "wrangler": "^4.173.1"
   },
   "scripts": {
     "start": "expo start --dev-client",
@@ -59,7 +60,9 @@
     "test:logic": "node --test \"scripts/tests/**/*.test.mjs\"",
     "test:web-smoke": "node scripts/web-smoke-test.mjs",
     "test:web-export": "node scripts/web-smoke-test.mjs --production",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "deploy": "npx expo export -p web && wrangler deploy",
+    "preview": "npx expo export -p web && wrangler dev"
   },
   "private": true
 }
